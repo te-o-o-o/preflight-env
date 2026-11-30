@@ -637,7 +637,7 @@ export function scan(r) {
       id: qid,
       title: q.title,
       options: Object.entries(config.catalog || {})
-        .filter(([, t]) => t.question === qid)
+        .filter(([, t]) => t.questions?.[qid])
         .map(([id, t]) => {
           const s = toolState(id, t, toolParams(config, id), ctx);
           return { id, label: t.label, why: t.why, fallback: t.fallback, picked: id in (config.tools || {}), ready: s.ok, status: s.msg };

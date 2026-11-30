@@ -32,6 +32,7 @@ Talk in the user's language. For a beginner, one short sentence per new term (MC
 1. `preflight scan` → JSON: OS, current config, the questions with each option `picked`, `ready`, `status`. Never ask what the scan answers.
 2. Round 1, AskUserQuestion: language (English / Français), experience with coding agents (new / used to it), and the first question of the scan.
 3. Next rounds: the remaining scan questions, at most 4 per AskUserQuestion call, all `multiSelect`.
+   - A tool can be in several questions (Notion holds docs and tasks): ask once, and when it shows up again mark it "(already picked)".
    - Label = tool label, plus " (ready)" when `ready`. Description = `why`, then the status when not ready. Add "None" when there is room.
    - 4 options max: for `languages`, detect the languages the user writes (extensions in the current repo and sibling repos), offer the 4 most likely, "Other" takes the rest.
 4. Follow-ups only when needed:

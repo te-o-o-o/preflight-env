@@ -38,7 +38,7 @@ test('the tool defaults are a valid layer and the catalog is consistent', () => 
   assert.deepEqual(r.layers, ['tool', 'profile']);
   const { catalog, questions } = r.config;
   for (const [id, t] of Object.entries(catalog)) {
-    if (t.question) assert.ok(questions[t.question], `${id}: question ${t.question}`);
+    for (const q of Object.keys(t.questions || {})) assert.ok(questions[q], `${id}: question ${q}`);
     if (t.fallback) assert.ok(catalog[t.fallback], `${id}: fallback`);
   }
   for (const f of ['commits.md', 'issues/bug.md', 'issues/enhancement.md', 'templates/README.md']) assert.ok(r.files[f], f);
