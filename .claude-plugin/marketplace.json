@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "preflight-env",
+  "description": "Your agent's checklist before takeoff.",
+  "owner": { "name": "te-o-o-o", "url": "https://github.com/te-o-o-o" },
+  "plugins": [
+    {
+      "name": "preflight-env",
+      "description": "Set up and check your Claude Code environment from a questionnaire.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
