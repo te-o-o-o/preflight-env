@@ -1,0 +1,32 @@
+{
+  "author": "Théo DELMAS",
+  "caveman": {
+    "default": true,
+    "full_prose_for": [
+      "code reviews",
+      "architecture and design decisions",
+      "incidents, data loss or security issues",
+      "anything the user asks to explain in detail"
+    ]
+  },
+  "ponytail": { "level": "full" },
+  "rtk": { "required": true },
+  "commits": { "attribution": false },
+  "audit": {
+    "extra": [".github/workflows/test.yml|.github/workflows/ci.yml", ".github/workflows/release.yml"]
+  },
+  "plugins": [
+    {
+      "id": "ponytail@ponytail",
+      "marketplace": "DietrichGebert/ponytail",
+      "enabled": true,
+      "smoke": { "run": ["node", "hooks/ponytail-activate.js"], "expect": "PONYTAIL MODE ACTIVE" }
+    },
+    { "id": "caveman@anthropic-plugin-directory", "marketplace": "akramsystems/caveman", "enabled": true },
+    { "id": "unslop@heydamir", "marketplace": "heydamir/unslop", "enabled": true },
+    { "id": "frontend-design@claude-plugins-official", "marketplace": "anthropics/claude-plugins-official", "enabled": true },
+    { "id": "playwright@claude-plugins-official", "marketplace": "anthropics/claude-plugins-official", "enabled": true },
+    { "id": "swift-lsp@claude-plugins-official", "marketplace": "anthropics/claude-plugins-official", "enabled": true },
+    { "id": "ui-ux-pro-max@ui-ux-pro-max-skill", "marketplace": "nextlevelbuilder/ui-ux-pro-max-skill", "enabled": false }
+  ]
+}
