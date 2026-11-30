@@ -4,9 +4,9 @@
 
 ### Added
 
-- `agent-env doctor`: checks rtk (binary and hook), commit attribution, the ponytail default level and every plugin (installed, enabled as configured, manifests, interpreters, smoke test for ponytail).
-- `agent-env install`: links `CLAUDE.md`, `CONVENTIONS.md` and the skills into `~/.claude`, adds the session-start hook, turns off commit attribution, sets the ponytail level. Backs up everything it replaces.
-- `agent-env plugins --fix`: installs or enables the plugins listed in `config.json`.
-- `agent-env audit`: checks a project, or every repo in a folder, against the doc templates.
-- Session-start hook: caveman by default with full prose for what matters, environment problems reported at the start of the session.
-- Skills `/env` (status, settings by questions, plugins, templates, audit) and `project-docs`.
+- `/preflight`: a setup questionnaire (code host, docs, tasks, chat, working style, UI, languages) that proposes, then installs, what you picked.
+- Catalog: GitHub (`gh`, MCP fallback), GitLab (`glab`), Obsidian, Notion, Confluence, Jira, Linear, Slack, ponytail, caveman, rtk (with its `rg` dependency), frontend-design, unslop, playwright, 12 language servers.
+- `doctor`: installed, enabled, manifests, required programs, environment variables, claude.ai connectors, smoke tests.
+- `plan` and `apply`: install, enable and configure, with backups of `settings.json` and `CLAUDE.md`.
+- Session-start check, caveman by default with full prose for what matters, replies in your language.
+- Doc templates, `audit` of one project or a whole folder, and the `project-docs` skill.

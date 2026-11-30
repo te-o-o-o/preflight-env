@@ -2,23 +2,27 @@
 
 ## Decisions
 
-- No plugin of our own: skills linked into `~/.claude/skills` and a hook in `settings.json` are edited live, while a plugin is copied into the plugin cache and needs a reinstall after each change.
-- One pointer, `~/.claude/agent-env` → this repo: skills and the hook never depend on where the repo was cloned.
-- No commit skill: `CONVENTIONS.md` is loaded in every session, so the format is always there; the `attribution` setting removes the trailer Claude Code added against it.
-- Caveman has no hook of its own (skill only): the session-start hook injects the "on by default" rule.
-- Ponytail activates itself through its own SessionStart hook; we only check it and run that hook as a smoke test.
-- The audit is driven by the templates: change a heading in `templates/` and the audit follows.
+- A plugin for the code, a profile in `~/.config/preflight-env/` for the user's data: the plugin cache is replaced on every update, the profile is edited live and can be a git repo.
+- The questionnaire is a skill (Claude asks through AskUserQuestion), not a terminal wizard: no UI code, and Claude can explain each option to a beginner. The CLI does the deterministic part (scan, plan, apply).
+- Three kinds of tool: `plugin` (installed from a marketplace), `cli` (binary on PATH), `folder` (an Obsidian vault is Markdown files: allowing the folder is enough, no server).
+- Official plugins over raw `claude mcp add`: Notion, Atlassian, Linear and Slack all ship one in Anthropic's marketplace, which handles each server's quirks (Slack's registered app).
+- GitHub and GitLab through `gh` and `glab` first: one CLI covers PRs, issues, CI and releases. GitHub's MCP server is only offered when `gh` cannot be installed.
+- Conventions are imported from `~/.claude/CLAUDE.md` (`@~/.config/preflight-env/conventions.md`) rather than injected by the hook: no 10,000-character cap, and the user sees where they come from.
+- Caveman has no hook of its own: the session hook injects "on by default, full prose for…" when the profile picks it.
+- No commit skill: conventions are loaded in every session; the `attribution` setting removes the trailer Claude Code adds.
 
 ## Pitfalls
 
-- Installing a plugin only takes effect after restarting Claude Code.
+- A new plugin only loads after restarting Claude Code.
+- `claude mcp list` health-checks every server: ~5 s, too slow for the session hook.
+- glab has no documented Windows or Linux one-liner: the catalog links to its install page.
 
 ## Verified, per OS
 
 | OS | Status |
 |---|---|
-| macOS | tests, doctor, audit, install --dry-run run |
+| macOS | tests, `claude plugin validate`, scan, doctor, plan, session-start run on a real setup |
 | Linux | not run yet |
-| Windows | not run yet (symlinks: folders use junctions, files need Developer Mode) |
+| Windows | not run yet |
 
 "CI compiles it" only means it compiles.

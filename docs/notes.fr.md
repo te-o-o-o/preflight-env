@@ -2,23 +2,27 @@
 
 ## Décisions
 
-- Pas de plugin maison : des skills liés dans `~/.claude/skills` et un hook dans `settings.json` se modifient en direct, alors qu'un plugin est copié dans le cache et doit être réinstallé à chaque changement.
-- Un seul pointeur, `~/.claude/agent-env` → ce repo : les skills et le hook ne dépendent jamais de l'endroit où le repo est cloné.
-- Pas de skill de commit : `CONVENTIONS.md` est chargé à chaque session, donc le format est toujours là ; le réglage `attribution` supprime le trailer que Claude Code ajoutait malgré lui.
-- Caveman n'a pas de hook (seulement un skill) : le hook de démarrage injecte la règle « actif par défaut ».
-- Ponytail s'active lui-même par son propre hook SessionStart ; on se contente de le vérifier et d'exécuter ce hook comme smoke test.
-- L'audit suit les templates : changer un titre dans `templates/` change ce que l'audit exige.
+- Un plugin pour le code, un profil dans `~/.config/preflight-env/` pour les données de l'utilisateur : le cache des plugins est remplacé à chaque mise à jour, le profil se modifie en direct et peut être un repo git.
+- Le questionnaire est un skill (Claude pose les questions via AskUserQuestion), pas un assistant en terminal : aucun code d'interface, et Claude peut expliquer chaque option à un débutant. La CLI fait la partie déterministe (scan, plan, apply).
+- Trois types d'outils : `plugin` (installé depuis un marketplace), `cli` (binaire dans le PATH), `folder` (un vault Obsidian, ce sont des fichiers Markdown : autoriser le dossier suffit, pas de serveur).
+- Les plugins officiels plutôt que `claude mcp add` brut : Notion, Atlassian, Linear et Slack ont chacun le leur dans le marketplace d'Anthropic, qui gère les particularités de chaque serveur (l'app Slack enregistrée).
+- GitHub et GitLab d'abord via `gh` et `glab` : une CLI couvre PR, issues, CI et releases. Le serveur MCP de GitHub n'est proposé que si `gh` ne peut pas être installé.
+- Les conventions sont importées depuis `~/.claude/CLAUDE.md` (`@~/.config/preflight-env/conventions.md`) plutôt qu'injectées par le hook : pas de limite à 10 000 caractères, et l'utilisateur voit d'où elles viennent.
+- Caveman n'a pas de hook : le hook de session injecte « actif par défaut, prose complète pour… » quand le profil le choisit.
+- Pas de skill de commit : les conventions sont chargées à chaque session ; le réglage `attribution` supprime le trailer ajouté par Claude Code.
 
 ## Pièges
 
-- Un plugin installé ne prend effet qu'après un redémarrage de Claude Code.
+- Un nouveau plugin ne se charge qu'après un redémarrage de Claude Code.
+- `claude mcp list` vérifie la santé de chaque serveur : ~5 s, trop lent pour le hook de session.
+- glab n'a pas de commande d'installation documentée pour Windows ou Linux : le catalogue renvoie vers sa page d'installation.
 
 ## Vérifié, par OS
 
 | OS | État |
 |---|---|
-| macOS | tests, doctor, audit, install --dry-run lancés |
+| macOS | tests, `claude plugin validate`, scan, doctor, plan, session-start lancés sur une vraie config |
 | Linux | pas encore lancé |
-| Windows | pas encore lancé (symlinks : les dossiers passent par des jonctions, les fichiers demandent le mode développeur) |
+| Windows | pas encore lancé |
 
 « La CI compile » veut seulement dire que ça compile.

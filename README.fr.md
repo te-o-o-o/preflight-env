@@ -1,54 +1,57 @@
-<h1 align="center">agent-env-configurator</h1>
+<h1 align="center">preflight-env</h1>
 
-<p align="center">Le même Claude Code à chaque session, sur chaque machine. Votre agent arrête enfin d'oublier comment vous travaillez.</p>
+<p align="center">La checklist de votre agent avant le décollage. Répondez à quelques questions, obtenez un Claude Code qui connaît vos outils, et une vérification à chaque session qu'ils marchent encore. Turbulences non incluses.</p>
 
-<p align="center"><sub>pas encore publié · Node (stdlib seule) · macOS, Linux, Windows · MIT</sub></p>
+<p align="center"><sub>v0.1.0 · plugin Claude Code · Node (stdlib seule) · macOS, Linux, Windows · MIT</sub></p>
 
 <p align="center"><a href="#fonctionnalités">Fonctionnalités</a> · <a href="#installation">Installation</a> · <a href="#utilisation">Utilisation</a> · <a href="#développement">Développement</a> · <a href="README.md">English</a></p>
 
 ## Fonctionnalités
 
-- **Un seul fichier de config.** `config.json` contient caveman, le niveau de ponytail, rtk, l'attribution des commits et la liste des plugins.
-- **Vérifié à chaque démarrage.** Un hook contrôle rtk, les plugins et les réglages en ~0,1 s, et dit à l'agent ce qui ne va pas pour qu'il propose de corriger.
-- **Des plugins qui marchent vraiment.** `doctor` vérifie que chaque plugin est installé, activé comme prévu, que ses manifests sont valides et ses interpréteurs présents, et lance un smoke test (le hook d'activation de ponytail affiche sa bannière). Les manquants s'installent sur demande.
-- **Caveman par défaut, de la vraie prose quand ça compte.** Réponses courtes, sauf pour les revues, l'architecture, les incidents et ce que vous demandez d'expliquer.
-- **Templates de doc et audit.** `templates/` décrit ce que chaque projet doit avoir ; `audit` vérifie un repo ou un dossier entier.
-- **Interactif.** Le skill `/env` modifie réglages, plugins et templates par questions.
-- **Prudent.** `install` sauvegarde chaque fichier remplacé dans `~/.claude/backups/` et propose `--dry-run`.
+- **Un questionnaire d'installation.** `/preflight` demande où vivent votre code, vos docs, vos tâches et le chat de l'équipe, comment Claude doit travailler avec vous et quels langages vous écrivez, puis propose exactement quoi installer. Rien ne se passe avant votre accord.
+- **Il connaît les outils.** GitHub et GitLab via leurs CLI (`gh`, `glab` ; le serveur MCP de GitHub en secours), Obsidian, Notion, Confluence, Jira, Linear, Slack via leurs serveurs officiels, ponytail, caveman, rtk, des plugins d'UI et 12 serveurs de langage. Déjà connecté via claude.ai ? Il le voit et n'installe rien.
+- **Vérifié à chaque démarrage.** Un hook contrôle vos outils en ~0,1 s et dit à Claude ce qui est cassé, pour qu'il propose la correction.
+- **Des plugins qui marchent vraiment.** `doctor` vérifie que chacun est installé, activé, que ses manifests sont valides et que les programmes qu'il appelle existent, et lance des smoke tests (ponytail doit afficher sa bannière). Il repère aussi les dépendances cachées, comme rtk qui a besoin d'un vrai binaire `rg`.
+- **Vos secrets restent les vôtres.** Connexions et tokens sont des étapes que vous lancez vous-même ; rien ne demande un token dans le chat ni ne l'écrit dans un fichier.
+- **Prudent.** Chaque modification de `settings.json` ou `CLAUDE.md` est sauvegardée avant ; `plan` montre tout avant que `apply` ne le fasse.
+- **Templates de doc et audit.** Des modèles par défaut viennent avec le plugin, les vôtres vivent dans votre profil ; `audit` vérifie un repo ou un dossier entier.
+- **Votre profil vous appartient.** Les réponses vivent dans `~/.config/preflight-env/`, hors du plugin : gardez-le dans git et retrouvez la même config sur chaque machine.
 
 ## Installation
 
-Nécessite Node 18+ et [Claude Code](https://claude.com/claude-code).
+Dans Claude Code :
 
-```sh
-git clone https://github.com/te-o-o-o/agent-env-configurator
-cd agent-env-configurator
-node bin/agent-env.mjs install --dry-run   # voir ce qui changerait
-node bin/agent-env.mjs install
-node bin/agent-env.mjs plugins --fix       # installer les plugins de config.json
+```
+/plugin install preflight-env --marketplace te-o-o-o/preflight-env
 ```
 
-Adaptez d'abord `config.json` : les plugins, le nom d'auteur et le `CONVENTIONS.md` global sont ceux de l'auteur.
+Redémarrez Claude Code, puis lancez `/preflight`. Nécessite Node 18+ (déjà présent si vous utilisez des plugins comme ponytail ou playwright).
 
 ## Utilisation
 
-Dans Claude Code : `/env` (état), ou demandez de changer un réglage, d'ajouter un plugin, de modifier un template ou d'auditer vos projets.
-
-En ligne de commande, `node bin/agent-env.mjs` :
-
-| Commande | Rôle |
+| Dans Claude Code | Rôle |
 |---|---|
-| `doctor` | tout vérifier, lancer les smoke tests des plugins |
-| `install [--dry-run]` | lier les fichiers globaux et les skills dans `~/.claude`, appliquer les réglages |
-| `plugins [--fix] [id...]` | lister, ou installer et activer, les plugins qui diffèrent de `config.json` |
-| `audit [dossier] [--all]` | vérifier un projet, ou chaque repo git du dossier, contre `templates/` |
-| `session-start` | la sortie du hook SessionStart |
+| `/preflight` | le questionnaire sur une nouvelle machine, `doctor` ensuite |
+| `/preflight doctor` | ce qui marche, ce qui ne marche pas, et la correction |
+| `/preflight set` | changer une chose (ajouter Linear, passer ponytail en lite…) |
+| `/preflight templates` | personnaliser les templates de doc |
+| `/preflight audit` | vérifier vos projets contre les templates |
 
-Le repo reste vivant : `~/.claude/agent-env` pointe dessus, un `git pull` suffit sur une autre machine.
+Le même moteur tourne dans un terminal : `node bin/preflight.mjs scan | doctor | plan | apply [--dry-run] | audit [dossier] [--all]`.
+
+Le profil, `~/.config/preflight-env/` (ou `$PREFLIGHT_PROFILE`) :
+
+| Fichier | Contient |
+|---|---|
+| `config.json` | vos réponses : langue, niveau, les outils choisis et leurs réglages |
+| `conventions.md` | facultatif : vos règles, importées dans chaque session depuis `~/.claude/CLAUDE.md` |
+| `templates/` | facultatif : vos templates de doc, à la place de ceux par défaut |
+
+Ajouter un outil : `catalog.json` décrit chacun (`plugin`, `cli` ou `folder`). Les pull requests sont bienvenues ; pour un outil que vous seul utilisez, ajoutez-le sous `catalog` dans votre `config.json`.
 
 ## Développement
 
-`node --test bin/`. Décisions et pièges dans [docs/notes.fr.md](docs/notes.fr.md).
+`node --test bin/`, `claude plugin validate .`, et `claude --plugin-dir .` pour essayer un changement. Décisions et pièges dans [docs/notes.fr.md](docs/notes.fr.md).
 
 ## Licence
 
