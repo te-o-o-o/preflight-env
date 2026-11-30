@@ -1,0 +1,84 @@
+{
+  "$schema": "../schema.json",
+  "commits": {
+    "attribution": false,
+    "check": true,
+    "oneLine": true
+  },
+  "git": {
+    "issues": true,
+    "releases": true,
+    "tag": "v{version}",
+    "commitTypes": {
+      "feat": {
+        "bump": "minor",
+        "changelog": "Added"
+      },
+      "fix": {
+        "bump": "patch",
+        "changelog": "Fixed"
+      },
+      "perf": {
+        "bump": "patch",
+        "changelog": "Changed"
+      },
+      "refactor": {},
+      "docs": {},
+      "test": {},
+      "style": {},
+      "chore": {},
+      "ci": {}
+    },
+    "labels": {
+      "bug": {
+        "color": "d73a4a",
+        "description": "Something isn't working"
+      },
+      "enhancement": {
+        "color": "a2eeef",
+        "description": "New feature or request"
+      },
+      "documentation": {
+        "color": "0075ca",
+        "description": "Improvements or additions to documentation"
+      },
+      "question": {
+        "color": "d876e3",
+        "description": "Further information is requested"
+      }
+    }
+  },
+  "audit": {
+    "require": {}
+  },
+  "questions": {
+    "code": {
+      "title": "Where is your code hosted?",
+      "order": 1
+    },
+    "docs": {
+      "title": "Where do your docs and notes live?",
+      "order": 2
+    },
+    "tasks": {
+      "title": "Where do you track tasks?",
+      "order": 3
+    },
+    "chat": {
+      "title": "Does your team chat on Slack?",
+      "order": 4
+    },
+    "style": {
+      "title": "How should Claude work with you?",
+      "order": 5
+    },
+    "frontend": {
+      "title": "Do you build user interfaces?",
+      "order": 6
+    },
+    "languages": {
+      "title": "Which languages do you write? (code intelligence: go to definition, errors as you type)",
+      "order": 7
+    }
+  }
+}

@@ -1,0 +1,319 @@
+{
+  "github": {
+    "label": "GitHub",
+    "why": "The gh CLI: pull requests, issues, CI runs and releases from the terminal.",
+    "kind": "cli",
+    "bin": "gh",
+    "install": {
+      "darwin": "brew install gh",
+      "win32": "winget install --id GitHub.cli --source winget",
+      "linux": "https://github.com/cli/cli/blob/trunk/docs/install_linux.md"
+    },
+    "auth": "gh auth login",
+    "fallback": "github-mcp",
+    "question": "code"
+  },
+  "github-mcp": {
+    "label": "GitHub (MCP server)",
+    "why": "Only when gh cannot be installed: GitHub's MCP server, authenticated by a personal access token you set yourself.",
+    "kind": "plugin",
+    "id": "github@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "env": [
+      "GITHUB_PERSONAL_ACCESS_TOKEN"
+    ]
+  },
+  "gitlab": {
+    "label": "GitLab",
+    "why": "The glab CLI: merge requests, issues and pipelines from the terminal.",
+    "kind": "cli",
+    "bin": "glab",
+    "install": {
+      "darwin": "brew install glab",
+      "win32": "https://gitlab.com/gitlab-org/cli#installation",
+      "linux": "https://gitlab.com/gitlab-org/cli#installation"
+    },
+    "auth": "glab auth login",
+    "question": "code"
+  },
+  "obsidian": {
+    "label": "Obsidian",
+    "why": "A vault is a folder of Markdown files: Claude reads it directly once the folder is allowed, no server needed.",
+    "kind": "folder",
+    "param": "vault",
+    "question": "docs",
+    "params": {
+      "vault": {
+        "type": "string"
+      }
+    }
+  },
+  "notion": {
+    "label": "Notion",
+    "why": "Notion's official MCP server: search and edit pages and databases.",
+    "kind": "plugin",
+    "id": "notion@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "connector": "mcp.notion.com",
+    "auth": "/mcp, then pick notion and authenticate",
+    "question": "docs"
+  },
+  "confluence": {
+    "label": "Confluence",
+    "why": "Atlassian's official MCP server (shared with Jira): search and edit pages.",
+    "kind": "plugin",
+    "id": "atlassian@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "connector": "mcp.atlassian.com",
+    "auth": "/mcp, then pick atlassian and authenticate",
+    "question": "docs"
+  },
+  "jira": {
+    "label": "Jira",
+    "why": "Atlassian's official MCP server (shared with Confluence): search, create and update issues.",
+    "kind": "plugin",
+    "id": "atlassian@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "connector": "mcp.atlassian.com",
+    "auth": "/mcp, then pick atlassian and authenticate",
+    "question": "tasks"
+  },
+  "linear": {
+    "label": "Linear",
+    "why": "Linear's official MCP server: create and update issues and projects.",
+    "kind": "plugin",
+    "id": "linear@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "connector": "mcp.linear.app",
+    "auth": "/mcp, then pick linear and authenticate",
+    "question": "tasks"
+  },
+  "slack": {
+    "label": "Slack",
+    "why": "Slack's official plugin: search messages, read channels and threads.",
+    "kind": "plugin",
+    "id": "slack@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "connector": "mcp.slack.com",
+    "auth": "/mcp, then pick slack and authenticate",
+    "question": "chat"
+  },
+  "ponytail": {
+    "label": "Ponytail",
+    "why": "Lazy senior dev mode: the simplest code that works, stdlib first, no over-engineering.",
+    "kind": "plugin",
+    "id": "ponytail@ponytail",
+    "marketplace": "DietrichGebert/ponytail",
+    "smoke": {
+      "run": [
+        "node",
+        "hooks/ponytail-activate.js"
+      ],
+      "expect": "PONYTAIL MODE ACTIVE"
+    },
+    "defaults": {
+      "level": "full"
+    },
+    "question": "style",
+    "params": {
+      "level": {
+        "enum": [
+          "off",
+          "lite",
+          "full",
+          "ultra"
+        ]
+      }
+    }
+  },
+  "caveman": {
+    "label": "Caveman",
+    "why": "Short, blunt replies by default; full prose for what matters.",
+    "kind": "plugin",
+    "id": "caveman@anthropic-plugin-directory",
+    "marketplace": "akramsystems/caveman",
+    "defaults": {
+      "full_prose_for": {
+        "reviews": "code reviews",
+        "architecture": "architecture and design decisions",
+        "incidents": "incidents, data loss or security issues",
+        "on-request": "anything the user asks to explain in detail"
+      }
+    },
+    "question": "style",
+    "params": {
+      "full_prose_for": {
+        "type": "object"
+      }
+    }
+  },
+  "rtk": {
+    "label": "rtk",
+    "why": "Condenses command output before it reaches Claude: fewer tokens, same signal.",
+    "kind": "cli",
+    "bin": "rtk",
+    "install": {
+      "darwin": "brew install rtk",
+      "win32": "https://www.rtk-ai.app/",
+      "linux": "https://www.rtk-ai.app/"
+    },
+    "setup": "rtk init -g",
+    "hook": "rtk hook",
+    "needs": [
+      {
+        "bin": "rg",
+        "why": "rtk rewrites rg calls to `rtk rg`, which needs a real ripgrep binary (Claude Code's built-in rg is a shell function rtk cannot run)",
+        "install": {
+          "darwin": "brew install ripgrep",
+          "win32": "winget install BurntSushi.ripgrep.MSVC",
+          "linux": "sudo apt install ripgrep (or your distro's ripgrep package)"
+        }
+      }
+    ],
+    "question": "style"
+  },
+  "frontend-design": {
+    "label": "Frontend design",
+    "why": "Distinctive UI instead of templated defaults.",
+    "kind": "plugin",
+    "id": "frontend-design@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "question": "frontend"
+  },
+  "unslop": {
+    "label": "Unslop",
+    "why": "Turns AI-looking UI into a designed interface.",
+    "kind": "plugin",
+    "id": "unslop@heydamir",
+    "marketplace": "heydamir/unslop",
+    "question": "frontend"
+  },
+  "playwright": {
+    "label": "Playwright",
+    "why": "Claude drives a real browser to test what it built.",
+    "kind": "plugin",
+    "id": "playwright@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "question": "frontend"
+  },
+  "typescript-lsp": {
+    "label": "TypeScript / JavaScript",
+    "kind": "plugin",
+    "id": "typescript-lsp@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "needs": [
+      "typescript-language-server"
+    ],
+    "question": "languages"
+  },
+  "pyright-lsp": {
+    "label": "Python",
+    "kind": "plugin",
+    "id": "pyright-lsp@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "needs": [
+      "pyright-langserver"
+    ],
+    "question": "languages"
+  },
+  "gopls-lsp": {
+    "label": "Go",
+    "kind": "plugin",
+    "id": "gopls-lsp@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "needs": [
+      "gopls"
+    ],
+    "question": "languages"
+  },
+  "rust-analyzer-lsp": {
+    "label": "Rust",
+    "kind": "plugin",
+    "id": "rust-analyzer-lsp@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "needs": [
+      "rust-analyzer"
+    ],
+    "question": "languages"
+  },
+  "swift-lsp": {
+    "label": "Swift",
+    "kind": "plugin",
+    "id": "swift-lsp@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "needs": [
+      "sourcekit-lsp"
+    ],
+    "question": "languages"
+  },
+  "jdtls-lsp": {
+    "label": "Java",
+    "kind": "plugin",
+    "id": "jdtls-lsp@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "needs": [
+      "jdtls"
+    ],
+    "question": "languages"
+  },
+  "kotlin-lsp": {
+    "label": "Kotlin",
+    "kind": "plugin",
+    "id": "kotlin-lsp@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "needs": [
+      "kotlin-lsp"
+    ],
+    "question": "languages"
+  },
+  "csharp-lsp": {
+    "label": "C#",
+    "kind": "plugin",
+    "id": "csharp-lsp@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "needs": [
+      "csharp-ls"
+    ],
+    "question": "languages"
+  },
+  "clangd-lsp": {
+    "label": "C / C++",
+    "kind": "plugin",
+    "id": "clangd-lsp@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "needs": [
+      "clangd"
+    ],
+    "question": "languages"
+  },
+  "php-lsp": {
+    "label": "PHP",
+    "kind": "plugin",
+    "id": "php-lsp@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "needs": [
+      "intelephense"
+    ],
+    "question": "languages"
+  },
+  "ruby-lsp": {
+    "label": "Ruby",
+    "kind": "plugin",
+    "id": "ruby-lsp@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "needs": [
+      "ruby-lsp"
+    ],
+    "question": "languages"
+  },
+  "lua-lsp": {
+    "label": "Lua",
+    "kind": "plugin",
+    "id": "lua-lsp@claude-plugins-official",
+    "marketplace": "anthropics/claude-plugins-official",
+    "needs": [
+      "lua-language-server"
+    ],
+    "question": "languages"
+  }
+}
