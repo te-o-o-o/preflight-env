@@ -1,5 +1,10 @@
 {
   "$schema": "../schema.json",
+  "tools": {
+    "ponytail": {},
+    "caveman": {},
+    "rtk": {}
+  },
   "commits": {
     "attribution": false,
     "check": true,
@@ -67,10 +72,6 @@
     "chat": {
       "title": "Does your team chat on Slack?",
       "order": 4
-    },
-    "style": {
-      "title": "How should Claude work with you?",
-      "order": 5
     },
     "frontend": {
       "title": "Do you build user interfaces?",

@@ -24,6 +24,8 @@
 - The changelog and tests are caught up in a pass, never enforced per commit: real work has quick, messy fixes, and a gate people bypass with `--no-verify` is worse than none. The commit-msg hook checks the message format only. The pass marks commits made after the last CHANGELOG.md edit: a cheap, honest signal; reading what `## Unreleased` already says is left to Claude.
 - A change "has a test" when it touched a test path or added test code (`#[test]`, `func Test`, `it(`…): path alone misses Rust tests written next to the code.
 
+- The setup detects before it asks: one question saved is worth more than a slightly better guess the user can fix later by asking. Detected: code host (remotes of the repo and its siblings), languages (files git tracks; a language needs 3 files or to be the main one), Obsidian vaults (Obsidian's own vault list), experience (plugins installed, projects in `~/.claude/projects`).
+
 ## Pitfalls
 
 - A new plugin only loads after restarting Claude Code.
@@ -35,7 +37,7 @@
 | OS | Status |
 |---|---|
 | macOS | tests, `claude plugin validate`, scan, doctor, plan, session-start run on a real setup |
-| Linux | not run yet |
+| Linux | not run yet; Obsidian vault discovery reads `~/.config/obsidian/obsidian.json` (and the Flatpak and Snap copies), not checked on a real Linux |
 | Windows | not run yet |
 
 "CI compiles it" only means it compiles.

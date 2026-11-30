@@ -53,6 +53,23 @@
       "vault": {
         "type": "string"
       }
+    },
+    "discover": {
+      "files": {
+        "darwin": [
+          "~/Library/Application Support/obsidian/obsidian.json"
+        ],
+        "linux": [
+          "~/.config/obsidian/obsidian.json",
+          "~/.var/app/md.obsidian.Obsidian/config/obsidian/obsidian.json",
+          "~/snap/obsidian/current/.config/obsidian/obsidian.json"
+        ],
+        "win32": [
+          "%APPDATA%/obsidian/obsidian.json"
+        ]
+      },
+      "path": "vaults.*.path",
+      "rank": "ts"
     }
   },
   "notion": {
@@ -120,9 +137,6 @@
     "label": "Ponytail",
     "why": "Lazy senior dev mode: the simplest code that works, stdlib first, no over-engineering.",
     "kind": "plugin",
-    "questions": {
-      "style": true
-    },
     "id": "ponytail@ponytail",
     "marketplace": "DietrichGebert/ponytail",
     "smoke": {
@@ -150,9 +164,6 @@
     "label": "Caveman",
     "why": "Short, blunt replies by default; full prose for what matters.",
     "kind": "plugin",
-    "questions": {
-      "style": true
-    },
     "id": "caveman@anthropic-plugin-directory",
     "marketplace": "akramsystems/caveman",
     "defaults": {
@@ -173,9 +184,6 @@
     "label": "rtk",
     "why": "Condenses command output before it reaches Claude: fewer tokens, same signal.",
     "kind": "cli",
-    "questions": {
-      "style": true
-    },
     "bin": "rtk",
     "install": {
       "darwin": "brew install rtk",

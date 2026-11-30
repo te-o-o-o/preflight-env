@@ -333,3 +333,25 @@ test('detectHosts reads the origin of the repo and of the repos next to it', () 
     gitlab: { hostnames: { 'gitlab.corp.lan': true }, repos: 1, current: false },
   });
 });
+
+test('discoverFolders finds the vaults an app lists, most recent first, existing only', () => {
+  const home = tmp('apphome');
+  const old = path.join(home, 'Old'), recent = path.join(home, 'Recent');
+  fs.mkdirSync(old);
+  fs.mkdirSync(recent);
+  const conf = path.join(home, 'obsidian.json');
+  write(conf, { vaults: { a: { path: old, ts: 1 }, b: { path: recent, ts: 5 }, c: { path: path.join(home, 'Gone'), ts: 9 } } });
+  const tool = { kind: 'folder', param: 'vault', discover: { files: { [process.platform]: [conf] }, path: 'vaults.*.path', rank: 'ts' } };
+  assert.deepEqual(m.discoverFolders(tool), [recent, old]);
+  assert.match(m.toolState('obsidian', tool, {}, ctx()).msg, /Recent not readable by Claude yet/); // no vault set: the found one is used
+  assert.deepEqual(m.discoverFolders({ kind: 'folder' }), []);
+});
+
+test('ponytail, caveman and rtk are picked by default, and a profile can drop one', () => {
+  resetProfile();
+  const r = m.resolve(tmp('x'));
+  assert.deepEqual(Object.keys(r.config.tools).sort(), ['caveman', 'ponytail', 'rtk']);
+  for (const id of ['caveman', 'ponytail', 'rtk']) assert.equal(r.config.catalog[id].questions, undefined, `${id} is never asked`);
+  resetProfile({ tools: { caveman: null, github: {} } });
+  assert.deepEqual(Object.keys(m.resolve(tmp('x')).config.tools).sort(), ['github', 'ponytail', 'rtk']);
+});

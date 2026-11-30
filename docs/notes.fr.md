@@ -24,6 +24,8 @@
 - Le CHANGELOG et les tests se rattrapent dans une passe, jamais imposés à chaque commit : le vrai travail a des corrections rapides et pas très propres, et un barrage qu'on contourne avec `--no-verify` est pire que rien. Le hook commit-msg ne vérifie que le format du message. La passe marque les commits faits après la dernière modification de CHANGELOG.md : un indice simple et honnête ; lire ce que dit déjà `## Unreleased` revient à Claude.
 - Un changement « a un test » quand il touche un chemin de test ou ajoute du code de test (`#[test]`, `func Test`, `it(`…) : le chemin seul rate les tests Rust écrits à côté du code.
 
+- L'installation détecte avant de demander : une question évitée vaut plus qu'une supposition un peu meilleure, que l'utilisateur corrige plus tard en le demandant. Détectés : l'hébergeur (remotes du repo et de ses voisins), les langages (fichiers suivis par git ; un langage doit avoir 3 fichiers ou être le principal), les vaults Obsidian (la liste qu'Obsidian tient lui-même), l'expérience (plugins installés, projets dans `~/.claude/projects`).
+
 ## Pièges
 
 - Un nouveau plugin ne se charge qu'après un redémarrage de Claude Code.
@@ -35,7 +37,7 @@
 | OS | État |
 |---|---|
 | macOS | tests, `claude plugin validate`, scan, doctor, plan, session-start lancés sur une vraie config |
-| Linux | pas encore lancé |
+| Linux | pas encore lancé ; la découverte des vaults Obsidian lit `~/.config/obsidian/obsidian.json` (et les copies Flatpak et Snap), non vérifié sur un vrai Linux |
 | Windows | pas encore lancé |
 
 « La CI compile » veut seulement dire que ça compile.

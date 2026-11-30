@@ -37,13 +37,15 @@ Talk in the user's language. For a beginner, one short sentence per new term (MC
    Outside a project, or when nothing is detected, ask these as questions instead.
 3. Questions, as few rounds as possible: pack up to 4 questions per AskUserQuestion call, all `multiSelect` except experience.
    - Never ask the language: use the one the user writes in, and store it as `language`.
-   - Round 1: experience with coding agents (new / used to it), then the first remaining scan questions to fill the round.
-   - Then the remaining scan questions (docs, tasks, chat, style, frontend…), plus "Are there folders where the rules differ, like work or a client?" packed into the last round.
+   - Never ask the experience when `scan.experience` answers it: plugins installed or 5+ projects → `advanced`. Only a fresh Claude Code (no plugin, under 5 projects) gets the question (new / used to it), in round 1.
+   - Round 1: the first remaining scan questions.
+   - Then the remaining scan questions (docs, tasks, chat, frontend…), plus "Are there folders where the rules differ, like work or a client?" packed into the last round.
    - A tool can be in several questions (Notion holds docs and tasks): ask once, and when it shows up again mark it "(already picked)".
-   - Label = tool label, plus " (ready)" when `ready`. Description = `why`, then the status when not ready. Add "None" when there is room.
+   - Label = tool label, plus " (ready)" when `ready`, or " (found: <path>)" when it has `found` folders.
+   - Description = `why`, then the status when not ready. Add "None" when there is room.
 4. Follow-ups only when an answer needs one:
-   - Obsidian → the vault path (through "Other"); check it exists.
-   - Ponytail and caveman keep their defaults (level full, the default full-prose cases): mention it, do not ask.
+   - Obsidian → no question when the option has `found` vaults: take the first (most recently opened), name the others in the recap. Ask the path (through "Other") only when none is found.
+   - Ponytail, caveman and rtk are default tools (picked by the tool layer): never offered, installed with the rest, one recap line says so. Someone who does not want one: `"tools": { "caveman": null }` in their profile.
    - A folder with other rules → its name and path(s), then one multiSelect question for that context: "Offer issues", "Offer releases", "Check the commit format", "Apply my conventions and doc templates". Write `projects/<name>/preflight.json` with `"match"` and only what differs (e.g. `"git": { "issues": false }`, `"commits": { "check": false }`, `"files": { "conventions.md": null, "templates": null }`).
 5. Write `preflight.json` in the profile (create the folder) with only what differs from the defaults:
    ```json

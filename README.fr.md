@@ -8,7 +8,7 @@
 
 ## Fonctionnalités
 
-- **Un questionnaire d'installation.** `/preflight` demande où vivent votre code, vos docs, vos tâches et le chat de l'équipe, comment Claude doit travailler avec vous et quels langages vous écrivez, puis propose exactement quoi installer. Rien ne se passe avant votre accord.
+- **Une installation qui demande peu.** `/preflight` détecte ce qu'il peut (votre hébergeur de code depuis les remotes de vos repos, vos langages depuis les fichiers du projet, votre vault Obsidian, votre habitude de Claude Code), demande le reste en deux ou trois tours (docs, tâches, chat, travail d'interface, dossiers aux règles différentes), puis propose exactement quoi installer. Ponytail, caveman et rtk viennent par défaut. Rien ne se passe avant votre accord.
 - **Il connaît les outils.** GitHub et GitLab via leurs CLI (`gh`, `glab` ; le serveur MCP de GitHub en secours), Obsidian, Notion, Confluence, Jira, Linear, Slack via leurs serveurs officiels, ponytail, caveman, rtk, des plugins d'UI et 12 serveurs de langage. Déjà connecté via claude.ai ? Il le voit et n'installe rien.
 - **Vérifié à chaque démarrage.** Un hook contrôle vos outils en ~0,1 s et dit à Claude ce qui est cassé, pour qu'il propose la correction.
 - **Des plugins qui marchent vraiment.** `doctor` vérifie que chacun est installé, activé, que ses manifests sont valides et que les programmes qu'il appelle existent, et lance des smoke tests (ponytail doit afficher sa bannière). Il repère aussi les dépendances cachées, comme rtk qui a besoin d'un vrai binaire `rg`.

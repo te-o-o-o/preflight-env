@@ -8,7 +8,7 @@
 
 ## Features
 
-- **A setup questionnaire.** `/preflight` asks where your code, docs, tasks and team chat live, how Claude should work with you and which languages you write, then proposes exactly what to install. Nothing happens before you say yes.
+- **A setup that asks little.** `/preflight` detects what it can (your code host from your repos' remotes, your languages from the project's files, your Obsidian vault, how used to Claude Code you are), asks the rest in two or three rounds (docs, tasks, chat, UI work, folders with other rules), then proposes exactly what to install. Ponytail, caveman and rtk come by default. Nothing happens before you say yes.
 - **Knows the tools.** GitHub and GitLab through their CLIs (`gh`, `glab`; GitHub's MCP server as a fallback), Obsidian, Notion, Confluence, Jira, Linear, Slack through their official servers, ponytail, caveman, rtk, UI plugins, and 12 language servers. Already connected through claude.ai? It sees it and installs nothing.
 - **Checked at every session start.** A hook verifies your tools in ~0.1 s and tells Claude what broke, so it can offer the fix.
 - **Plugins that really work.** `doctor` checks each one is installed, enabled, that its manifests parse and the programs it calls exist, and runs smoke tests (ponytail must print its banner). It also catches hidden dependencies, like rtk needing a real `rg` binary.
