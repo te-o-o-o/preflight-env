@@ -55,7 +55,9 @@ Talk in the user's language. For a beginner, one short sentence per new term (MC
 9. Steps left to the user, exactly as `apply` printed them: logins (`! gh auth login`, `! glab auth login --hostname <host>`), `/mcp` authentication, token variables. Never ask for a token in the chat, never write one to a file.
 10. `preflight doctor` → final state; new plugins load at the next start: tell the user to restart Claude Code.
 11. In a GitHub or GitLab repo where issues are on: `preflight labels`, offer `--fix`.
-12. Offer to keep the profile in git (portable to another machine; `projects/` included, it never touches the repos).
+12. Started inside a project: a read-only check-up in one short block, then offer each fix separately, never all at once:
+    `preflight audit .` (gaps with the templates), `preflight changelog` (changes not in the CHANGELOG, fixes without a test), `preflight release` (a release due, a CHANGELOG version never tagged), the commit check state from `preflight doctor`. Example: "wrkspaces: 3 gaps with your templates, release v0.3.0 possible, 3 fixes without a test. Want the details?" Writing in the project needs a clean `git status` and the user's yes, dry run or not: those are project changes, not tool actions.
+13. Offer to keep the profile in git (portable to another machine; `projects/` included, it never touches the repos).
 
 ## doctor
 
