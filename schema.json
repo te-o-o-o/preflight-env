@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "preflight-env layer (preflight.json)",
+  "description": "Every layer (tool defaults, profile, team .preflight/, local projects/<name>/) has this shape. Objects merge key by key, values replace, null removes (RFC 7386). Unknown keys are errors.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "match": { "type": "array", "items": { "type": "string" }, "description": "Local project layers only: the folders this layer applies to." },
+    "language": { "type": "string", "description": "Language Claude talks to you in, e.g. en, fr." },
+    "level": { "enum": ["beginner", "advanced"] },
+    "author": { "type": "string", "description": "Expected copyright holder in LICENSE files, {{author}} in templates." },
+    "tools": {
+      "type": "object",
+      "description": "The tools you picked: key = catalog id, value = its settings ({} for none). null removes a tool picked by a lower layer.",
+      "additionalProperties": { "type": "object", "additionalProperties": true }
+    },
+    "commits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attribution": { "type": "boolean", "description": "Let Claude Code add Co-Authored-By and PR attribution. Default false." },
+        "check": { "type": "boolean", "description": "Install a commit-msg hook that rejects messages outside the format. Default true." },
+        "oneLine": { "type": "boolean", "description": "The hook also rejects a body or trailer. Default true." }
+      }
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "issues": { "type": "boolean", "description": "Offer to open an issue when a bug or an idea comes up. Default true." },
+        "releases": { "type": "boolean", "description": "Offer a release when finished work is committed. Default true." },
+        "tag": { "type": "string", "description": "Tag format, {version} is replaced. Default v{version}." },
+        "commitTypes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/commitType" } },
+        "labels": { "type": "object", "additionalProperties": { "$ref": "#/$defs/label" } }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "require": {
+          "type": "object",
+          "description": "Extra files every project must have, beyond the templates: name = path, alternatives separated by |.",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "questions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": { "title": { "type": "string" }, "order": { "type": "number" } }
+      }
+    },
+    "catalog": { "type": "object", "description": "Tools preflight knows. Can also live in catalog.json next to preflight.json.", "additionalProperties": { "$ref": "#/$defs/tool" } },
+    "files": {
+      "type": "object",
+      "description": "Remove a file from lower layers: \"templates/CLAUDE.md\": null. A whole folder: \"templates/docs\": null.",
+      "additionalProperties": { "type": "null" }
+    }
+  },
+  "$defs": {
+    "commitType": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bump": { "enum": ["patch", "minor", "major"] },
+        "changelog": { "type": "string", "description": "CHANGELOG section for these commits: Added, Changed, Fixed." }
+      }
+    },
+    "label": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "color": { "type": "string", "description": "Hex, without #." }, "description": { "type": "string" } }
+    },
+    "install": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "darwin": { "type": "string" }, "linux": { "type": "string" }, "win32": { "type": "string" } }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string" },
+        "why": { "type": "string" },
+        "kind": { "enum": ["plugin", "cli", "folder"] },
+        "question": { "type": "string", "description": "The setup question this tool is offered in." },
+        "id": { "type": "string", "description": "plugin: plugin@marketplace" },
+        "marketplace": { "type": "string", "description": "plugin: owner/repo of its marketplace" },
+        "connector": { "type": "string", "description": "plugin: host of the claude.ai connector that makes it unnecessary" },
+        "env": { "type": "array", "items": { "type": "string" } },
+        "smoke": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "run": { "type": "array", "items": { "type": "string" } }, "expect": { "type": "string" } }
+        },
+        "bin": { "type": "string", "description": "cli: the binary on PATH" },
+        "install": { "$ref": "#/$defs/install" },
+        "auth": { "type": "string" },
+        "setup": { "type": "string" },
+        "hook": { "type": "string", "description": "cli: text that must appear in a settings.json hook command" },
+        "fallback": { "type": "string" },
+        "param": { "type": "string", "description": "folder: the setting holding the path" },
+        "needs": {
+          "type": "array",
+          "items": {
+            "type": ["string", "object"],
+            "additionalProperties": false,
+            "properties": { "bin": { "type": "string" }, "why": { "type": "string" }, "install": { "$ref": "#/$defs/install" } }
+          }
+        },
+        "params": {
+          "type": "object",
+          "description": "Settings this tool accepts under tools.<id>.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "type": { "enum": ["string", "number", "boolean", "object"] }, "enum": { "type": "array" } }
+          }
+        },
+        "defaults": { "type": "object", "additionalProperties": true }
+      }
+    }
+  }
+}
