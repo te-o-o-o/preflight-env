@@ -27,6 +27,8 @@ export const PROFILE = process.env.PREFLIGHT_PROFILE || path.join(configHome(), 
 const FILE_ROOTS = ['conventions.md', 'commits.md', 'issues', 'templates'];
 // SessionStart additionalContext is capped at 10,000 characters: past this budget, conventions are pointed to, not inlined.
 const CONTEXT_BUDGET = 9500;
+// PREFLIGHT_DRY_RUN=1: try the whole flow (questionnaire included) without installing, writing settings or creating labels.
+const DRY = !!process.env.PREFLIGHT_DRY_RUN;
 
 export const readJSON = (p, fallback) => {
   try {
@@ -539,6 +541,7 @@ function sessionStart() {
     const bad = results.filter((c) => !c.ok).length;
     const out = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: sessionContext(r, results, repo) } };
     if (bad) out.systemMessage = `preflight-env: ${bad} problem(s), run /preflight doctor`;
+    if (DRY) out.systemMessage = `preflight-env: dry run, nothing will be installed or written${bad ? ` (${bad} problem(s))` : ''}`;
     process.stdout.write(JSON.stringify(out));
   } catch (e) {
     process.stdout.write(JSON.stringify({ systemMessage: `preflight-env: session check crashed: ${e.message}` }));
@@ -780,6 +783,8 @@ const USAGE = `preflight <command>
   git-config                   the resolved git settings and the issue templates and commit rule files
   session-start                SessionStart hook output (JSON)
 
+PREFLIGHT_DRY_RUN=1 turns apply and labels --fix into a preview.
+
 profile: ${PROFILE}`;
 
 function main() {
@@ -805,7 +810,7 @@ function main() {
     case 'release':
       return releaseCmd(resolve(dirArg), dirArg);
     case 'labels':
-      return labelsCmd(resolve(dirArg), dirArg, flags.has('--fix'));
+      return labelsCmd(resolve(dirArg), dirArg, flags.has('--fix') && !DRY);
     case 'git-config': {
       const r = resolve(cwd);
       const files = Object.fromEntries(Object.entries(r.files).filter(([k]) => k.startsWith('issues/') || k === 'commits.md').map(([k, f]) => [k, f.path]));
@@ -827,7 +832,8 @@ function main() {
       }
       const actions = plan(results, args);
       if (!actions.length) return void console.log('nothing to do');
-      return apply(actions, cmd === 'plan' || flags.has('--dry-run'));
+      if (DRY && cmd === 'apply') console.log('PREFLIGHT_DRY_RUN is set: showing what apply would do, nothing is changed');
+      return apply(actions, cmd === 'plan' || flags.has('--dry-run') || DRY);
     }
     default:
       console.log(USAGE);

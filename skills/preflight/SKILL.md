@@ -22,6 +22,8 @@ Each layer may hold `preflight.json` (settings, checked against the plugin's `sc
 Rules: objects merge key by key, values replace, `null` removes; a file replaces the file of the same path below it; `"files": { "templates/CLAUDE.md": null }` removes one. Unknown keys are errors.
 `preflight config [key]` shows the resolved value and its layer; `preflight validate` checks every layer. Edit the layer the change belongs to, never the tool defaults. Put `"$schema": "https://raw.githubusercontent.com/te-o-o-o/preflight-env/main/schema.json"` at the top of every `preflight.json` you write.
 
+Dry run: when the session context or a command says `PREFLIGHT_DRY_RUN` is set, go through every step for real (questions, profile written in the test profile folder) but say plainly that apply and labels only preview. Never work around it.
+
 Mode from the argument: none or `init` → **init** when there is no profile, else **doctor**. `doctor`, `set`, `context`, `templates`, `audit` → that mode.
 Talk in the user's language. For a beginner, one short sentence per new term (MCP, plugin, LSP, CLI, layer).
 
