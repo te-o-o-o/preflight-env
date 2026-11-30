@@ -7,10 +7,11 @@ Outside the global stack table on purpose: a Node script (stdlib only), because 
 
 | Part | Role | Rule |
 |---|---|---|
-| `catalog.json` | the tools it knows and the questions | data only; every install command or URL verified against official docs before it lands; `install` keys are `darwin`, `linux`, `win32` |
-| `bin/preflight.mjs` | scan, doctor, plan, apply, audit, session-start | Node stdlib only; `session-start` must never fail a session and runs no subprocess (connectors are left to doctor) |
+| `catalog.json` | the tools it knows, the questions, commit styles, git defaults (commit types and bumps, labels, issue templates) | data only; every install command or URL verified against official docs before it lands; `install` keys are `darwin`, `linux`, `win32` |
+| `bin/preflight.mjs` | scan, doctor, plan, apply, audit, release, labels, session-start | Node stdlib only; `session-start` must never fail a session; its only subprocess is local `git` (connectors are left to doctor) |
 | `skills/preflight` | the questionnaire and every `/preflight` mode | asks through AskUserQuestion (4 questions × 4 options max per call); never handles a secret |
 | `skills/project-docs` | writes docs from the templates | |
+| `skills/release`, `skills/issue` | release flow, issues | never tag, push or create an issue without the user's yes |
 | `templates/` | default doc templates | `## ` headings = sections `audit` requires; English and `.fr.md` twins change together |
 | `hooks/hooks.json`, `.claude-plugin/` | plugin wiring | the hook calls `${CLAUDE_PLUGIN_ROOT}/bin/preflight.mjs` |
 | profile, `~/.config/preflight-env/` | the user's answers, conventions, templates | never in this repo: the author's own is in `te-o-o-o/preflight-profile` |

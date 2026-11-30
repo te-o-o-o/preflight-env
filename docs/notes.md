@@ -11,6 +11,11 @@
 - Caveman has no hook of its own: the session hook injects "on by default, full prose for…" when the profile picks it.
 - Commit format and no trailer are defaults of the tool, not of a profile: the hook injects the format (`commitStyles` in `catalog.json`, `conventional` unless the profile picks another or `none`), and doctor turns Claude Code's `attribution` off unless the profile sets `commits.attribution: true`. Without the setting, Claude Code's own instructions add `Co-Authored-By` whatever the format says.
 
+- Git defaults come from the author's own projects: Conventional Commits, tags `vX.Y.Z`, `feat` bumps the minor and `fix` the patch, and before 1.0 a breaking change only bumps the minor. Issues: a capitalised user-facing title, a context paragraph, `## Behaviour`, `## Still open`.
+- The session hook runs `git` (local, ~20 ms) to tell Claude where issues go and whether a release is due: the one subprocess it allows itself.
+- Issue and release proposals are instructions in the session context, not hooks on every message: Claude judges when something is "not done now" far better than a keyword match.
+- Labels are added to a repo only by `labels --fix`, never deleted.
+
 ## Pitfalls
 
 - A new plugin only loads after restarting Claude Code.

@@ -13,6 +13,7 @@
 - **Vérifié à chaque démarrage.** Un hook contrôle vos outils en ~0,1 s et dit à Claude ce qui est cassé, pour qu'il propose la correction.
 - **Des plugins qui marchent vraiment.** `doctor` vérifie que chacun est installé, activé, que ses manifests sont valides et que les programmes qu'il appelle existent, et lance des smoke tests (ponytail doit afficher sa bannière). Il repère aussi les dépendances cachées, comme rtk qui a besoin d'un vrai binaire `rg`.
 - **Des commits propres par défaut.** Conventional Commits sur une ligne, et pas de trailer `Co-Authored-By` : vos commits sont à vous. Passez à un format avec corps, ou à vos propres règles, en une question.
+- **Un git qui roule tout seul.** Parlez d'un bug ou d'une idée que vous ne traitez pas maintenant et Claude propose d'ouvrir l'issue, dans votre format, avec le bon label (`bug`, `enhancement`, `documentation`, `question`, plus les vôtres). Terminez un travail et il propose la release : prochaine version calculée depuis vos commits (`feat` mineure, `fix` patch), brouillon du CHANGELOG, puis tag et push seulement avec votre accord. Il repère même une version du CHANGELOG jamais taguée.
 - **Vos secrets restent les vôtres.** Connexions et tokens sont des étapes que vous lancez vous-même ; rien ne demande un token dans le chat ni ne l'écrit dans un fichier.
 - **Prudent.** Chaque modification de `settings.json` ou `CLAUDE.md` est sauvegardée avant ; `plan` montre tout avant que `apply` ne le fasse.
 - **Templates de doc et audit.** Des modèles par défaut viennent avec le plugin, les vôtres vivent dans votre profil ; `audit` vérifie un repo ou un dossier entier.
@@ -37,14 +38,16 @@ Redémarrez Claude Code, puis lancez `/preflight`. Nécessite Node 18+ (déjà p
 | `/preflight set` | changer une chose (ajouter Linear, passer ponytail en lite…) |
 | `/preflight templates` | personnaliser les templates de doc |
 | `/preflight audit` | vérifier vos projets contre les templates |
+| `/release` | proposer la prochaine version, puis bump, changelog, tag, push |
+| `/issue` | ouvrir une issue depuis la conversation, ou fermer celle qu'un commit règle |
 
-Le même moteur tourne dans un terminal : `node bin/preflight.mjs scan | doctor | plan | apply [--dry-run] | audit [dossier] [--all]`.
+Le même moteur tourne dans un terminal : `node bin/preflight.mjs scan | doctor | plan | apply [--dry-run] | audit [dossier] [--all] | release [dossier] | labels [dossier] [--fix]`.
 
 Le profil, `~/.config/preflight-env/` (ou `$PREFLIGHT_PROFILE`) :
 
 | Fichier | Contient |
 |---|---|
-| `config.json` | vos réponses : langue, niveau, les outils choisis et leurs réglages |
+| `config.json` | vos réponses : langue, niveau, les outils choisis et leurs réglages, vos habitudes git et vos labels |
 | `conventions.md` | facultatif : vos règles, importées dans chaque session depuis `~/.claude/CLAUDE.md` |
 | `templates/` | facultatif : vos templates de doc, à la place de ceux par défaut |
 

@@ -13,6 +13,7 @@
 - **Checked at every session start.** A hook verifies your tools in ~0.1 s and tells Claude what broke, so it can offer the fix.
 - **Plugins that really work.** `doctor` checks each one is installed, enabled, that its manifests parse and the programs it calls exist, and runs smoke tests (ponytail must print its banner). It also catches hidden dependencies, like rtk needing a real `rg` binary.
 - **Clean commits by default.** Conventional Commits on one line, and no `Co-Authored-By` trailer: your commits are yours. Switch to a format with a body, or your own rules, in one question.
+- **Git that runs itself.** Talk about a bug or an idea you will not fix now and Claude offers to open the issue, in your format, with the right label (`bug`, `enhancement`, `documentation`, `question`, plus your own). Finish a piece of work and it offers the release: next version from your commits (`feat` minor, `fix` patch), a changelog draft, then tag and push only when you say yes. It even spots a CHANGELOG version that was never tagged.
 - **Your secrets stay yours.** Logins and tokens are steps you run yourself; nothing asks for a token in the chat or writes one to a file.
 - **Safe.** Every change to `settings.json` or `CLAUDE.md` is backed up first; `plan` shows everything before `apply` does it.
 - **Doc templates and an audit.** Defaults ship with the plugin, your own live in your profile; `audit` checks one repo or a whole folder against them.
@@ -37,14 +38,16 @@ Restart Claude Code, then run `/preflight`. Requires Node 18+ (already there if 
 | `/preflight set` | change one thing (add Linear, switch ponytail to lite…) |
 | `/preflight templates` | customise the doc templates |
 | `/preflight audit` | check your projects against the templates |
+| `/release` | propose the next version, then bump, changelog, tag, push |
+| `/issue` | open an issue from the conversation, or close one a commit implements |
 
-The same engine runs from a terminal: `node bin/preflight.mjs scan | doctor | plan | apply [--dry-run] | audit [dir] [--all]`.
+The same engine runs from a terminal: `node bin/preflight.mjs scan | doctor | plan | apply [--dry-run] | audit [dir] [--all] | release [dir] | labels [dir] [--fix]`.
 
 The profile, `~/.config/preflight-env/` (or `$PREFLIGHT_PROFILE`):
 
 | File | Holds |
 |---|---|
-| `config.json` | your answers: language, level, the tools you picked and their settings |
+| `config.json` | your answers: language, level, the tools you picked and their settings, your git habits and labels |
 | `conventions.md` | optional: your rules, imported into every session from `~/.claude/CLAUDE.md` |
 | `templates/` | optional: your doc templates, replacing the defaults |
 
