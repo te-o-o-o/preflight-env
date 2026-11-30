@@ -23,12 +23,14 @@ Talk in the user's language. For a beginner, one short sentence per new term (MC
    - Obsidian picked → ask the vault path (free text through "Other"); check it exists.
    - Caveman picked → keep the default full-prose cases unless the user wants to change them.
    - Ponytail picked → level (lite / full / ultra), default full.
+   - Git habits (one multiSelect question, both on by default): "Offer to open an issue when we mention a bug or an idea", "Offer a release when finished work is committed". Unticked → `git.issues` / `git.releases` false. Labels: the defaults (bug, enhancement, documentation, question) always; ask whether the user has labels of their own to add (OS, ci…), and store them under `git.labels` (`{ "name": { "color": "hex without #", "description": "…" } }`).
    - Commit format (one question): Conventional Commits on one line (recommended, the default) / Conventional Commits with a short body / my own rules (`none`). Then say in one line that Claude never adds a Co-Authored-By trailer by default; only if the user asks for it, set `commits.attribution: true`.
 5. Write `config.json` (create the folder). Leave out `commits` when the user kept the defaults:
    ```json
    { "language": "fr", "level": "beginner|advanced", "author": "<git config user.name>",
      "tools": { "<tool id>": { <params, e.g. "vault": "~/Notes", "level": "full"> } },
-     "commits": { "style": "conventional|conventional-body|none", "attribution": true } }
+     "commits": { "style": "conventional|conventional-body|none", "attribution": true },
+     "git": { "issues": true, "releases": true, "labels": { } } }
    ```
    A re-run keeps what the user did not change. Never write secrets in it.
 6. `preflight plan` → show the plan as a short list: what will be installed, enabled, written; what is left to the user. Ask once to go ahead (AskUserQuestion: apply all / let me pick / not now).
@@ -36,7 +38,8 @@ Talk in the user's language. For a beginner, one short sentence per new term (MC
 8. A tool that fails to install: say why. If it has a `fallback` (GitHub → GitHub MCP when gh cannot be installed), offer it, add it to the profile, apply again.
 9. Steps left to the user, one per line, exactly as `apply` printed them: logins (`! gh auth login` runs in this session), `/mcp` authentication, environment variables for tokens. Never ask for a token in the chat and never write one to a file.
 10. `preflight doctor` → final state. New plugins load at the next start: tell the user to restart Claude Code.
-11. Offer to keep the profile in git (it is their setup, portable to another machine).
+11. In a GitHub or GitLab repo: `preflight labels` and offer `preflight labels --fix` to create the missing ones.
+12. Offer to keep the profile in git (it is their setup, portable to another machine).
 
 ## doctor
 
