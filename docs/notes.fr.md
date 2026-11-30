@@ -9,7 +9,7 @@
 - GitHub et GitLab d'abord via `gh` et `glab` : une CLI couvre PR, issues, CI et releases. Le serveur MCP de GitHub n'est proposé que si `gh` ne peut pas être installé.
 - Les conventions sont importées depuis `~/.claude/CLAUDE.md` (`@~/.config/preflight-env/conventions.md`) plutôt qu'injectées par le hook : pas de limite à 10 000 caractères, et l'utilisateur voit d'où elles viennent.
 - Caveman n'a pas de hook : le hook de session injecte « actif par défaut, prose complète pour… » quand le profil le choisit.
-- Pas de skill de commit : les conventions sont chargées à chaque session ; le réglage `attribution` supprime le trailer ajouté par Claude Code.
+- Le format de commit et l'absence de trailer sont des défauts de l'outil, pas d'un profil : le hook injecte le format (`commitStyles` dans `catalog.json`, `conventional` sauf si le profil en choisit un autre ou `none`), et doctor désactive l'`attribution` de Claude Code sauf si le profil met `commits.attribution: true`. Sans ce réglage, les instructions de Claude Code ajoutent `Co-Authored-By` quoi que dise le format.
 
 ## Pièges
 

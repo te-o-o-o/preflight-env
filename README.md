@@ -12,6 +12,7 @@
 - **Knows the tools.** GitHub and GitLab through their CLIs (`gh`, `glab`; GitHub's MCP server as a fallback), Obsidian, Notion, Confluence, Jira, Linear, Slack through their official servers, ponytail, caveman, rtk, UI plugins, and 12 language servers. Already connected through claude.ai? It sees it and installs nothing.
 - **Checked at every session start.** A hook verifies your tools in ~0.1 s and tells Claude what broke, so it can offer the fix.
 - **Plugins that really work.** `doctor` checks each one is installed, enabled, that its manifests parse and the programs it calls exist, and runs smoke tests (ponytail must print its banner). It also catches hidden dependencies, like rtk needing a real `rg` binary.
+- **Clean commits by default.** Conventional Commits on one line, and no `Co-Authored-By` trailer: your commits are yours. Switch to a format with a body, or your own rules, in one question.
 - **Your secrets stay yours.** Logins and tokens are steps you run yourself; nothing asks for a token in the chat or writes one to a file.
 - **Safe.** Every change to `settings.json` or `CLAUDE.md` is backed up first; `plan` shows everything before `apply` does it.
 - **Doc templates and an audit.** Defaults ship with the plugin, your own live in your profile; `audit` checks one repo or a whole folder against them.
