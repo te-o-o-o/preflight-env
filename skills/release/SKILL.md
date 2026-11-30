@@ -7,7 +7,7 @@ description: Propose and cut a release - next version from the Conventional Comm
 
 CLI: `node <this skill's base directory>/../../bin/preflight.mjs`, called `preflight` below.
 
-1. `preflight release` (in the repo). It prints the last tag, the commits since, the next version with its bump, a changelog draft, a warning when the CHANGELOG has a dated version that was never tagged, and the commits that are not Conventional Commits.
+1. `preflight release` (in the repo). If it notes that releases are off for this repository, only go on because the user asked. It prints the last tag, the commits since, the next version with its bump, a changelog draft, a warning when the CHANGELOG has a dated version that was never tagged, and the commits that are not Conventional Commits.
 2. Nothing to release → say so in one line and stop. Untagged CHANGELOG version → raise it first: find the commit that dated it (`git log --oneline -- CHANGELOG.md`) and offer to tag that one before anything else.
 3. Show a short summary: current version → proposed version, and why (e.g. "2 feat, 1 fix").
 4. AskUserQuestion, one question: the version. Options: the proposed bump marked "(Recommended)", the other sensible bumps with the version each gives, and "Not now". Before 1.0, a breaking change proposes a minor; offer 1.0.0 only if the user hints the project is stable.
