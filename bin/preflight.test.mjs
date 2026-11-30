@@ -315,3 +315,21 @@ test('detectLanguages counts the files git tracks, most used first', () => {
   ]);
   assert.deepEqual(m.detectLanguages(tmp('notgit'), catalog), []);
 });
+
+test('detectHosts reads the origin of the repo and of the repos next to it', () => {
+  const parent = tmp('ws');
+  const mk = (name, remote) => {
+    const { dir } = repo(remote);
+    fs.renameSync(dir, path.join(parent, name));
+    return path.join(parent, name);
+  };
+  const here = mk('app', 'git@github.com:me/app.git');
+  mk('lib', 'https://github.com/me/lib.git');
+  mk('work', 'ssh://git@gitlab.corp.lan/team/work.git');
+  mk('local', null);
+  fs.mkdirSync(path.join(parent, 'notes'));
+  assert.deepEqual(m.detectHosts(here), {
+    github: { hostnames: { 'github.com': true }, repos: 2, current: true },
+    gitlab: { hostnames: { 'gitlab.corp.lan': true }, repos: 1, current: false },
+  });
+});

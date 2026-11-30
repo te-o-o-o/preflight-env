@@ -30,18 +30,20 @@ Talk in the user's language. For a beginner, one short sentence per new term (MC
 ## init
 
 1. `preflight scan` → JSON: OS, current config, the questions with each option `picked`, `ready`, `status`. Never ask what the scan answers.
-2. Round 1, AskUserQuestion: language (English / Français), experience with coding agents (new / used to it), and the first question of the scan.
-3. Next rounds: the remaining scan questions, at most 4 per AskUserQuestion call, all `multiSelect`.
+2. Inside a project (`scan.project` set), detect instead of asking, and say it in the recap:
+   - code host: `scan.project.hosts` (this repo's origin and the repos next to it) → pick `github` and/or `gitlab`; a self-hosted GitLab hostname goes in the login step (`glab auth login --hostname <host>`);
+   - languages: the `main: true` entries of `scan.project.languages` are picked, the others only mentioned ("Detected in automaty: Go (14 files) → gopls-lsp; also 1 JavaScript file, not picked");
+   - git habits: no questions, the defaults apply (issues and releases offered, commit format checked, no Co-Authored-By, default labels). One recap line says so and that any of it changes by asking ("turn off issues on my work folder").
+   Outside a project, or when nothing is detected, ask these as questions instead.
+3. Questions, as few rounds as possible: pack up to 4 questions per AskUserQuestion call, all `multiSelect` except language and experience.
+   - Round 1: language (English / Français), experience with coding agents (new / used to it), then the first remaining scan questions to fill the round.
+   - Then the remaining scan questions (docs, tasks, chat, style, frontend…), plus "Are there folders where the rules differ, like work or a client?" packed into the last round.
    - A tool can be in several questions (Notion holds docs and tasks): ask once, and when it shows up again mark it "(already picked)".
    - Label = tool label, plus " (ready)" when `ready`. Description = `why`, then the status when not ready. Add "None" when there is room.
-   - `languages`: inside a project (`scan.project` set), do not ask: the languages detected from its files with `main: true` are picked, the others only mentioned, and the recap says so in one line ("Detected in automaty: Go (14 files) → gopls-lsp; also 1 JavaScript file, not picked"); the user can still change it at the plan step. Ask only outside a project or when nothing is detected: then offer the 4 most likely from sibling repos, "Other" takes the rest.
-4. Follow-ups only when needed:
+4. Follow-ups only when an answer needs one:
    - Obsidian → the vault path (through "Other"); check it exists.
-   - Ponytail → level (lite / full / ultra), default full. Caveman → keep the default full-prose cases unless the user wants others.
-   - Git habits, one multiSelect question, all on by default: "Offer to open an issue when we mention a bug or an idea", "Offer a release when finished work is committed", "Block commits outside the format (commit-msg check)". Unticked → `git.issues`, `git.releases`, `commits.check` false.
-   - Labels: the defaults (bug, enhancement, documentation, question) always; ask for the user's own (OS, ci…) → `git.labels`.
-   - Commit format: the default rule (Conventional Commits, one line, no trailer) or their own → copy the plugin's `defaults/commits.md` into the profile for them to edit. Say once that Claude never adds Co-Authored-By unless they ask (`commits.attribution: true`).
-   - Other contexts: "Are there folders where the rules differ, like work or a client?" For each: a short name, the folder(s), then the same git-habit question for that context, and whether the personal conventions and doc templates apply there. Write `projects/<name>/preflight.json` with `"match"` and only what differs (e.g. `"git": { "issues": false }`, `"commits": { "check": false }`, `"files": { "conventions.md": null, "templates": null }`).
+   - Ponytail and caveman keep their defaults (level full, the default full-prose cases): mention it, do not ask.
+   - A folder with other rules → its name and path(s), then one multiSelect question for that context: "Offer issues", "Offer releases", "Check the commit format", "Apply my conventions and doc templates". Write `projects/<name>/preflight.json` with `"match"` and only what differs (e.g. `"git": { "issues": false }`, `"commits": { "check": false }`, `"files": { "conventions.md": null, "templates": null }`).
 5. Write `preflight.json` in the profile (create the folder) with only what differs from the defaults:
    ```json
    { "$schema": "…", "language": "fr", "level": "beginner|advanced", "author": "<git config user.name>",

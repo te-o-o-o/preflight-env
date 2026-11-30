@@ -626,6 +626,21 @@ function apply(actions, dry) {
 
 // --- scan: what the setup questionnaire shows ---
 
+// Where the user's code lives, from the origin of this repo and of the repos next to it: the setup detects it instead of asking.
+export function detectHosts(top) {
+  const hosts = {};
+  const dirs = [top, ...fs.readdirSync(path.dirname(top)).map((d) => path.join(path.dirname(top), d)).filter((d) => d !== top && fs.existsSync(path.join(d, '.git')))];
+  for (const d of dirs) {
+    const info = repoInfo(d, {});
+    if (!info || !['github', 'gitlab'].includes(info.host)) continue;
+    const h = (hosts[info.host] ??= { hostnames: {}, repos: 0, current: false });
+    h.repos++;
+    h.hostnames[info.hostname] = true;
+    if (d === top) h.current = true;
+  }
+  return hosts;
+}
+
 // Languages a project uses, from the files git tracks: in an existing project the setup detects them instead of asking.
 export function detectLanguages(dir, catalog) {
   const files = (dir && git(dir, ['ls-files'])) || '';
@@ -659,7 +674,7 @@ export function scan(r, cwd = process.cwd()) {
         }),
     }));
   const top = git(cwd, ['rev-parse', '--show-toplevel']);
-  const project = top ? { name: path.basename(top), languages: detectLanguages(top, config.catalog) } : null;
+  const project = top ? { name: path.basename(top), languages: detectLanguages(top, config.catalog), hosts: detectHosts(top) } : null;
   return { os: OS, profile: PROFILE, configured: r.configured, layers: r.layers, project, current: { ...config, catalog: undefined, questions: undefined }, questions };
 }
 
