@@ -236,7 +236,15 @@
     "marketplace": "anthropics/claude-plugins-official",
     "needs": [
       "typescript-language-server"
-    ]
+    ],
+    "extensions": {
+      ".ts": true,
+      ".tsx": true,
+      ".js": true,
+      ".jsx": true,
+      ".mjs": true,
+      ".cjs": true
+    }
   },
   "pyright-lsp": {
     "label": "Python",
@@ -248,7 +256,10 @@
     "marketplace": "anthropics/claude-plugins-official",
     "needs": [
       "pyright-langserver"
-    ]
+    ],
+    "extensions": {
+      ".py": true
+    }
   },
   "gopls-lsp": {
     "label": "Go",
@@ -260,7 +271,10 @@
     "marketplace": "anthropics/claude-plugins-official",
     "needs": [
       "gopls"
-    ]
+    ],
+    "extensions": {
+      ".go": true
+    }
   },
   "rust-analyzer-lsp": {
     "label": "Rust",
@@ -272,7 +286,10 @@
     "marketplace": "anthropics/claude-plugins-official",
     "needs": [
       "rust-analyzer"
-    ]
+    ],
+    "extensions": {
+      ".rs": true
+    }
   },
   "swift-lsp": {
     "label": "Swift",
@@ -284,7 +301,10 @@
     "marketplace": "anthropics/claude-plugins-official",
     "needs": [
       "sourcekit-lsp"
-    ]
+    ],
+    "extensions": {
+      ".swift": true
+    }
   },
   "jdtls-lsp": {
     "label": "Java",
@@ -296,7 +316,10 @@
     "marketplace": "anthropics/claude-plugins-official",
     "needs": [
       "jdtls"
-    ]
+    ],
+    "extensions": {
+      ".java": true
+    }
   },
   "kotlin-lsp": {
     "label": "Kotlin",
@@ -308,7 +331,11 @@
     "marketplace": "anthropics/claude-plugins-official",
     "needs": [
       "kotlin-lsp"
-    ]
+    ],
+    "extensions": {
+      ".kt": true,
+      ".kts": true
+    }
   },
   "csharp-lsp": {
     "label": "C#",
@@ -320,7 +347,10 @@
     "marketplace": "anthropics/claude-plugins-official",
     "needs": [
       "csharp-ls"
-    ]
+    ],
+    "extensions": {
+      ".cs": true
+    }
   },
   "clangd-lsp": {
     "label": "C / C++",
@@ -332,7 +362,14 @@
     "marketplace": "anthropics/claude-plugins-official",
     "needs": [
       "clangd"
-    ]
+    ],
+    "extensions": {
+      ".c": true,
+      ".h": true,
+      ".cpp": true,
+      ".cc": true,
+      ".hpp": true
+    }
   },
   "php-lsp": {
     "label": "PHP",
@@ -344,7 +381,10 @@
     "marketplace": "anthropics/claude-plugins-official",
     "needs": [
       "intelephense"
-    ]
+    ],
+    "extensions": {
+      ".php": true
+    }
   },
   "ruby-lsp": {
     "label": "Ruby",
@@ -356,7 +396,11 @@
     "marketplace": "anthropics/claude-plugins-official",
     "needs": [
       "ruby-lsp"
-    ]
+    ],
+    "extensions": {
+      ".rb": true,
+      ".erb": true
+    }
   },
   "lua-lsp": {
     "label": "Lua",
@@ -368,6 +412,9 @@
     "marketplace": "anthropics/claude-plugins-official",
     "needs": [
       "lua-language-server"
-    ]
+    ],
+    "extensions": {
+      ".lua": true
+    }
   }
 }

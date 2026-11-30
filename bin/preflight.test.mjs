@@ -300,3 +300,18 @@ test('testsTouched: a test file, test code added next to the code, code without 
   assert.equal(m.testsTouched(dir, commit({ 'src/main.swift': 'let a = 1' }, 'fix: no test')), 'none');
   assert.equal(m.testsTouched(dir, commit({ 'README.md': 'hi' }, 'fix: typo in the readme')), 'no code');
 });
+
+test('detectLanguages counts the files git tracks, most used first', () => {
+  resetProfile();
+  const { catalog } = m.resolve(tmp('x')).config;
+  const { dir, g } = repo();
+  for (const f of ['a.swift', 'b.swift', 'Sources/c.swift', 'tool.go', 'README.md', 'notes.txt']) write(path.join(dir, f), 'x');
+  write(path.join(dir, 'build/ignored.rs'), 'x');
+  write(path.join(dir, '.gitignore'), 'build/\n');
+  g('add', '-A');
+  assert.deepEqual(m.detectLanguages(dir, catalog), [
+    { id: 'swift-lsp', label: 'Swift', files: 3, main: true },
+    { id: 'gopls-lsp', label: 'Go', files: 1, main: false },
+  ]);
+  assert.deepEqual(m.detectLanguages(tmp('notgit'), catalog), []);
+});

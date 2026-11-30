@@ -34,7 +34,7 @@ Talk in the user's language. For a beginner, one short sentence per new term (MC
 3. Next rounds: the remaining scan questions, at most 4 per AskUserQuestion call, all `multiSelect`.
    - A tool can be in several questions (Notion holds docs and tasks): ask once, and when it shows up again mark it "(already picked)".
    - Label = tool label, plus " (ready)" when `ready`. Description = `why`, then the status when not ready. Add "None" when there is room.
-   - 4 options max: for `languages`, detect the languages the user writes (extensions in the current repo and sibling repos), offer the 4 most likely, "Other" takes the rest.
+   - `languages`: inside a project (`scan.project` set), do not ask: the languages detected from its files with `main: true` are picked, the others only mentioned, and the recap says so in one line ("Detected in automaty: Go (14 files) → gopls-lsp; also 1 JavaScript file, not picked"); the user can still change it at the plan step. Ask only outside a project or when nothing is detected: then offer the 4 most likely from sibling repos, "Other" takes the rest.
 4. Follow-ups only when needed:
    - Obsidian → the vault path (through "Other"); check it exists.
    - Ponytail → level (lite / full / ultra), default full. Caveman → keep the default full-prose cases unless the user wants others.

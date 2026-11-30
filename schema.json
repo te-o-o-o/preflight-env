@@ -300,6 +300,13 @@
           "additionalProperties": {
             "type": "boolean"
           }
+        },
+        "extensions": {
+          "type": "object",
+          "description": "File extensions that show a project uses this tool's language: { \".go\": true }. The setup detects them instead of asking.",
+          "additionalProperties": {
+            "type": "boolean"
+          }
         }
       }
     }

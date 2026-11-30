@@ -626,7 +626,22 @@ function apply(actions, dry) {
 
 // --- scan: what the setup questionnaire shows ---
 
-export function scan(r) {
+// Languages a project uses, from the files git tracks: in an existing project the setup detects them instead of asking.
+export function detectLanguages(dir, catalog) {
+  const files = (dir && git(dir, ['ls-files'])) || '';
+  const counts = {};
+  for (const f of files.split('\n')) {
+    const ext = path.extname(f).toLowerCase();
+    if (!ext) continue;
+    for (const [id, t] of Object.entries(catalog || {})) if (t.extensions?.[ext]) counts[id] = (counts[id] || 0) + 1;
+  }
+  // A stray file (one worker.js in a Go project) is mentioned, not picked: main = the top language or 3 files and more.
+  return Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, files], i) => ({ id, label: catalog[id].label, files, main: i === 0 || files >= 3 }));
+}
+
+export function scan(r, cwd = process.cwd()) {
   const { config } = r;
   const settings = readJSON(SETTINGS, {});
   const mcp = spawnSync('claude', ['mcp', 'list'], { encoding: 'utf8', timeout: 60000, shell: OS === 'win32' }).stdout || '';
@@ -643,7 +658,9 @@ export function scan(r) {
           return { id, label: t.label, why: t.why, fallback: t.fallback, picked: id in (config.tools || {}), ready: s.ok, status: s.msg };
         }),
     }));
-  return { os: OS, profile: PROFILE, configured: r.configured, layers: r.layers, current: { ...config, catalog: undefined, questions: undefined }, questions };
+  const top = git(cwd, ['rev-parse', '--show-toplevel']);
+  const project = top ? { name: path.basename(top), languages: detectLanguages(top, config.catalog) } : null;
+  return { os: OS, profile: PROFILE, configured: r.configured, layers: r.layers, project, current: { ...config, catalog: undefined, questions: undefined }, questions };
 }
 
 // --- audit: does a project follow the templates? ---
@@ -849,7 +866,7 @@ function main() {
   const dirArg = path.resolve(expandHome(args[0]) || '.');
   switch (cmd) {
     case 'scan':
-      return void console.log(JSON.stringify(scan(resolve(cwd)), null, 2));
+      return void console.log(JSON.stringify(scan(resolve(cwd), cwd), null, 2));
     case 'config':
       return configCmd(resolve(cwd), args[0], flags.has('--all'));
     case 'validate': {
