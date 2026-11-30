@@ -1,2 +1,0 @@
-@RTK.md
-@CONVENTIONS.md
