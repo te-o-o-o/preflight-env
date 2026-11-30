@@ -42,8 +42,17 @@ const hookCommands = (hooks) =>
 
 export const loadProfile = () => readJSON(path.join(PROFILE, 'config.json'), null);
 export function loadCatalog(profile) {
-  const c = readJSON(path.join(ROOT, 'catalog.json'), { questions: [], tools: {} });
-  return { ...c, tools: { ...c.tools, ...(profile?.catalog || {}) } };
+  const c = readJSON(path.join(ROOT, 'catalog.json'), { questions: [], tools: {}, git: {} });
+  const g = profile?.git || {};
+  // The profile adds labels, commit types and issue templates to the defaults rather than replacing them.
+  const git = {
+    ...c.git,
+    ...g,
+    labels: { ...c.git?.labels, ...g.labels },
+    commitTypes: { ...c.git?.commitTypes, ...g.commitTypes },
+    issueTemplates: { ...c.git?.issueTemplates, ...g.issueTemplates },
+  };
+  return { ...c, git, tools: { ...c.tools, ...(profile?.catalog || {}) } };
 }
 
 // Same lookup order as ponytail's own hooks/ponytail-config.js.
@@ -207,7 +216,7 @@ export function checks(profile, catalog, { deep = false } = {}) {
   return out;
 }
 
-export function sessionContext(profile, catalog, results) {
+export function sessionContext(profile, catalog, results, repo = null) {
   const ctx = [];
   if (profile.language) ctx.push(`preflight-env: talk to the user in their language (${profile.language}).`);
   if (profile.level === 'beginner') ctx.push('preflight-env: the user is new to coding with Claude: explain new terms in one short sentence, propose before doing anything risky.');
@@ -221,13 +230,14 @@ export function sessionContext(profile, catalog, results) {
   // A commit format by default for everyone; "none" leaves it to the user's own conventions.
   const style = profile.commits?.style ?? 'conventional';
   if (style !== 'none' && catalog.commitStyles?.[style]) ctx.push(`preflight-env: ${catalog.commitStyles[style]}`);
+  if (repo) ctx.push(gitContext(repo, catalog.git));
   const bad = results.filter((c) => !c.ok);
   if (bad.length)
     ctx.push(
       `preflight-env found ${bad.length} environment problem(s):\n${bad.map((c) => `- ${c.msg}`).join('\n')}\n` +
         'Mention them to the user in one line at the start of your first reply and offer to fix them with /preflight.',
     );
-  return ctx.join('\n\n');
+  return ctx.filter(Boolean).join('\n\n');
 }
 
 function sessionStart() {
@@ -240,13 +250,142 @@ function sessionStart() {
     }
     const catalog = loadCatalog(profile);
     const results = checks(profile, catalog);
+    // git is local and fast (~20 ms): the one subprocess the hook allows itself.
+    const repo = repoInfo(process.env.CLAUDE_PROJECT_DIR || process.cwd(), catalog.git);
     const bad = results.filter((c) => !c.ok).length;
-    const out = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: sessionContext(profile, catalog, results) } };
+    const out = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: sessionContext(profile, catalog, results, repo) } };
     if (bad) out.systemMessage = `preflight-env: ${bad} problem(s), run /preflight doctor`;
     process.stdout.write(JSON.stringify(out));
   } catch (e) {
     process.stdout.write(JSON.stringify({ systemMessage: `preflight-env: session check crashed: ${e.message}` }));
   }
+}
+
+// --- git: commits, releases, labels ---
+
+const git = (dir, args) => {
+  const r = spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8', timeout: 5000 });
+  return r.status === 0 ? r.stdout.trim() : null;
+};
+
+export function parseCommit(subject, body = '') {
+  const m = /^(\w+)(?:\(([^)]+)\))?(!)?: (.+)$/.exec(subject);
+  return m ? { type: m[1], scope: m[2] || null, breaking: !!m[3] || /^BREAKING[ -]CHANGE:/m.test(body), desc: m[4] } : null;
+}
+
+const RANK = { patch: 1, minor: 2, major: 3 };
+export function newer(a, b) {
+  if (!b) return true;
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+  const d = x.map((n, i) => n - y[i]).find((n) => n !== 0);
+  return d > 0;
+}
+// Semver, with the 0.x rule the author's projects follow: before 1.0 a breaking change only bumps the minor.
+export function nextVersion(current, commits, types) {
+  let bump = null;
+  for (const c of commits) {
+    const b = c.breaking ? 'major' : types[c.type]?.bump;
+    if (b && (!bump || RANK[b] > RANK[bump])) bump = b;
+  }
+  if (!bump) return { bump: null, version: current };
+  if (!current) return { bump, version: '0.1.0' };
+  let [x, y, z] = current.split('.').map(Number);
+  if (bump === 'major' && x === 0) bump = 'minor';
+  const version = bump === 'major' ? `${x + 1}.0.0` : bump === 'minor' ? `${x}.${y + 1}.0` : `${x}.${y}.${z + 1}`;
+  return { bump, version };
+}
+
+export function repoInfo(dir, gitCfg) {
+  if (git(dir, ['rev-parse', '--is-inside-work-tree']) !== 'true') return null;
+  const remote = git(dir, ['remote', 'get-url', 'origin']) || '';
+  const host = /github\.com/.test(remote) ? 'github' : /gitlab/.test(remote) ? 'gitlab' : remote ? 'other' : 'none';
+  const prefix = (gitCfg.tag || 'v{version}').split('{version}')[0];
+  const tag = git(dir, ['describe', '--tags', '--abbrev=0', '--match', `${prefix}[0-9]*`]);
+  const log = git(dir, ['log', '--no-merges', '--format=%s%x1f%b%x1e', ...(tag ? [`${tag}..HEAD`] : [])]) || '';
+  const commits = log
+    .split('\x1e')
+    .map((e) => e.trim())
+    .filter(Boolean)
+    .map((e) => {
+      const [subject, body = ''] = e.split('\x1f');
+      return { subject, ...(parseCommit(subject, body) || { type: null }) };
+    })
+    .filter((c) => !/^chore: release /.test(c.subject));
+  const current = tag ? tag.slice(prefix.length) : null;
+  // A CHANGELOG already dated past the last tag means a release was prepared but never tagged.
+  const changelog = path.join(dir, 'CHANGELOG.md');
+  const documented = fs.existsSync(changelog) ? /^## (\d+\.\d+\.\d+) \(\d{4}-\d{2}-\d{2}\)/m.exec(fs.readFileSync(changelog, 'utf8'))?.[1] : null;
+  const untagged = documented && newer(documented, current) ? documented : null;
+  return { host, remote, tag, current, commits, untagged, ...nextVersion(current, commits, gitCfg.commitTypes || {}) };
+}
+
+function releaseCmd(catalog, dir) {
+  const info = repoInfo(dir, catalog.git);
+  if (!info) return void console.log(`${dir} is not a git repository`) ?? 1;
+  const tagOf = (v) => (catalog.git.tag || 'v{version}').replace('{version}', v);
+  console.log(`last tag: ${info.tag || 'none'} · ${info.commits.length} commit(s) since · host: ${info.host}`);
+  if (info.untagged)
+    console.log(`warning: CHANGELOG.md has ${info.untagged} dated, but there is no ${tagOf(info.untagged)} tag: tag the release commit first`);
+  if (!info.bump) return void console.log('next: nothing to release (no feat, fix, perf or breaking change since the last tag)');
+  const count = (t) => info.commits.filter((c) => c.type === t).length;
+  const counts = Object.keys(catalog.git.commitTypes).filter(count).map((t) => `${count(t)} ${t}`).join(', ');
+  console.log(`next: ${tagOf(info.version)} (${info.bump}: ${counts}${info.commits.some((c) => c.breaking) ? ', breaking' : ''})`);
+  const sections = {};
+  for (const c of info.commits) {
+    const section = c.breaking ? 'Changed' : catalog.git.commitTypes[c.type]?.changelog;
+    if (section) (sections[section] ??= []).push(`- ${c.desc}${c.breaking ? ' (breaking)' : ''}`);
+  }
+  const order = ['Added', 'Changed', 'Fixed'];
+  const rank = (k) => (order.includes(k) ? order.indexOf(k) : order.length);
+  console.log(`\nchangelog draft:\n${Object.entries(sections)
+    .sort(([a], [b]) => rank(a) - rank(b)).map(([k, v]) => `### ${k}\n\n${v.join('\n')}`).join('\n\n')}`);
+  const odd = info.commits.filter((c) => !c.type);
+  if (odd.length) console.log(`\nnot conventional, left out:\n${odd.map((c) => `- ${c.subject}`).join('\n')}`);
+  return 0;
+}
+
+function labelsCmd(catalog, dir, fix) {
+  const info = repoInfo(dir, catalog.git);
+  if (!info || !['github', 'gitlab'].includes(info.host)) return void console.log('labels: needs a GitHub or GitLab origin') ?? 1;
+  const [bin, list] = info.host === 'github' ? ['gh', ['label', 'list', '--json', 'name', '--limit', '500']] : ['glab', ['label', 'list', '--output', 'json']];
+  const r = spawnSync(bin, list, { cwd: dir, encoding: 'utf8', timeout: 30000, shell: OS === 'win32' });
+  if (r.status !== 0) return void console.log(`labels: \`${bin} ${list.join(' ')}\` failed: ${(r.stderr || '').trim()}`) ?? 1;
+  const have = new Set(JSON.parse(r.stdout || '[]').map((l) => l.name));
+  const missing = Object.entries(catalog.git.labels || {}).filter(([name]) => !have.has(name));
+  if (!missing.length) return void console.log(`labels: all ${have.size} present`) ?? 0;
+  let failed = 0;
+  for (const [name, l] of missing) {
+    // gh takes a bare hex colour, glab wants the leading #.
+    const args =
+      info.host === 'github'
+        ? ['label', 'create', name, '--color', l.color, '--description', l.description || '']
+        : ['label', 'create', '--name', name, '--color', `#${l.color}`, '--description', l.description || ''];
+    console.log(`${fix ? 'create' : 'missing'}: ${name}`);
+    if (fix && spawnSync(bin, args, { cwd: dir, stdio: 'inherit', shell: OS === 'win32' }).status !== 0) failed++;
+  }
+  if (!fix) console.log('create them with: preflight labels --fix');
+  return failed || !fix ? 1 : 0;
+}
+
+// What the session should know about the repo it starts in: where issues go, whether a release is due.
+export function gitContext(info, gitCfg) {
+  if (!info) return '';
+  const tracker = { github: 'GitHub (gh)', gitlab: 'GitLab (glab)' }[info.host];
+  const out = [];
+  if (tracker && gitCfg.issues !== false)
+    out.push(
+      `Issues go to ${tracker}. When the user mentions a bug, an idea or a task that will not be done in this session, offer in one line to open an issue (issue skill); never for what is being fixed right now. ` +
+        'When a commit implements an open issue, offer to close it.',
+    );
+  if (gitCfg.releases !== false && info.untagged) out.push(`CHANGELOG.md has ${info.untagged} dated but it was never tagged: mention it once.`);
+  if (gitCfg.releases !== false && info.bump) {
+    const tagOf = (v) => (gitCfg.tag || 'v{version}').replace('{version}', v);
+    out.push(
+      `${info.commits.length} commit(s) since ${info.tag || 'the start'}, next release would be ${tagOf(info.version)} (${info.bump}). ` +
+        'When a piece of work is finished and committed, offer the release once (release skill); never tag or push without the user saying yes.',
+    );
+  }
+  return out.length ? `preflight-env, this repository: ${out.join(' ')}` : '';
 }
 
 // --- plan and apply ---
@@ -401,6 +540,9 @@ const USAGE = `preflight <command>
   plan [tool...]            what apply would do
   apply [--dry-run] [tool...]  install, enable, configure what doctor found missing (backs up first)
   audit [dir] [--all]       check a project (or every git repo under dir) against the templates
+  release [dir]             last tag, commits since, next version and a changelog draft
+  labels [dir] [--fix]      labels missing from the GitHub/GitLab repo (create them with --fix)
+  git-config                the merged git settings: commit types, tag format, labels, issue templates
   session-start             SessionStart hook output (JSON)
 
 profile: ${PROFILE}`;
@@ -414,6 +556,9 @@ function main() {
   const catalog = loadCatalog(profile);
   if (cmd === 'scan') return void console.log(JSON.stringify(scan(catalog, profile), null, 2));
   if (cmd === 'audit') return auditCmd(profile, args[0], flags.has('--all'));
+  if (cmd === 'release') return releaseCmd(catalog, path.resolve(expandHome(args[0]) || '.'));
+  if (cmd === 'labels') return labelsCmd(catalog, path.resolve(expandHome(args[0]) || '.'), flags.has('--fix'));
+  if (cmd === 'git-config') return void console.log(JSON.stringify(catalog.git, null, 2));
   if (!['doctor', 'plan', 'apply'].includes(cmd)) {
     console.log(USAGE);
     return cmd ? 2 : 0;

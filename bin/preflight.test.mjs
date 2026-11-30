@@ -11,7 +11,8 @@ const claude = tmp('claude');
 const profileDir = tmp('profile');
 process.env.CLAUDE_CONFIG_DIR = claude;
 process.env.PREFLIGHT_PROFILE = profileDir;
-const { ROOT, headings, audit, pluginProblems, toolState, checks, plan, sessionContext, loadCatalog } = await import('./preflight.mjs');
+import { execFileSync } from 'node:child_process';
+const { ROOT, headings, audit, pluginProblems, toolState, checks, plan, sessionContext, loadCatalog, parseCommit, nextVersion, newer, repoInfo, gitContext } = await import('./preflight.mjs');
 
 const write = (p, s) => {
   fs.mkdirSync(path.dirname(p), { recursive: true });
@@ -135,4 +136,53 @@ test('commit defaults: attribution checked unless the profile turns it on, style
   const text = (commits) => sessionContext({ tools: {}, commits }, catalog, []);
   assert.match(text({ style: 'conventional-body' }), /A short body explaining why/);
   assert.doesNotMatch(text({ style: 'none' }), /Commit messages/);
+});
+
+test('parseCommit reads type, scope and breaking changes', () => {
+  assert.deepEqual(parseCommit('feat(preview): mask secrets'), { type: 'feat', scope: 'preview', breaking: false, desc: 'mask secrets' });
+  assert.equal(parseCommit('fix!: drop the old flag').breaking, true);
+  assert.equal(parseCommit('refactor: x', 'BREAKING CHANGE: config moved').breaking, true);
+  assert.equal(parseCommit('Update README.md'), null);
+});
+
+test('nextVersion: feat minor, fix patch, breaking major except before 1.0', () => {
+  const types = catalog.git.commitTypes;
+  const c = (type, breaking = false) => ({ type, breaking });
+  assert.deepEqual(nextVersion('0.7.0', [c('fix'), c('feat'), c('docs')], types), { bump: 'minor', version: '0.8.0' });
+  assert.deepEqual(nextVersion('0.1.0', [c('fix'), c('perf')], types), { bump: 'patch', version: '0.1.1' });
+  assert.deepEqual(nextVersion('0.4.1', [c('feat', true)], types), { bump: 'minor', version: '0.5.0' });
+  assert.deepEqual(nextVersion('1.4.1', [c('feat', true)], types), { bump: 'major', version: '2.0.0' });
+  assert.deepEqual(nextVersion('1.0.0', [c('docs'), c('ci')], types), { bump: null, version: '1.0.0' });
+  assert.deepEqual(nextVersion(null, [c('feat')], types), { bump: 'minor', version: '0.1.0' });
+  assert.ok(newer('0.10.0', '0.9.3') && !newer('0.6.0', '0.6.0') && newer('0.1.0', null));
+});
+
+test('repoInfo on a real repo: commits since the tag, release commits skipped, untagged changelog spotted', () => {
+  const dir = tmp('repo');
+  const g = (...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { stdio: 'pipe' });
+  g('init', '-q');
+  g('remote', 'add', 'origin', 'git@github.com:me/x.git');
+  g('commit', '-q', '--allow-empty', '-m', 'feat: first');
+  g('tag', 'v0.1.0');
+  for (const m of ['fix: crash on empty input', 'docs: explain', 'chore: release 0.1.1', 'Update README.md']) g('commit', '-q', '--allow-empty', '-m', m);
+  write(path.join(dir, 'CHANGELOG.md'), '# Changelog\n\n## 0.1.1 (2026-11-30)\n');
+  const info = repoInfo(dir, catalog.git);
+  assert.equal(info.host, 'github');
+  assert.equal(info.tag, 'v0.1.0');
+  assert.deepEqual(info.commits.map((c) => c.subject), ['Update README.md', 'docs: explain', 'fix: crash on empty input']);
+  assert.equal(info.version, '0.1.1');
+  assert.equal(info.untagged, '0.1.1');
+  const text = gitContext(info, catalog.git);
+  assert.match(text, /Issues go to GitHub \(gh\)/);
+  assert.match(text, /never tagged/);
+  assert.match(text, /next release would be v0\.1\.1 \(patch\)/);
+  assert.doesNotMatch(gitContext(info, { ...catalog.git, issues: false, releases: false }), /Issues|release/);
+  assert.equal(repoInfo(tmp('notgit'), catalog.git), null);
+});
+
+test('the profile adds labels and templates to the defaults', () => {
+  const c = loadCatalog({ git: { labels: { macos: { color: 'c5def5' } }, issues: false } });
+  assert.ok(c.git.labels.bug && c.git.labels.macos);
+  assert.equal(c.git.issues, false);
+  assert.ok(c.git.issueTemplates.enhancement);
 });
