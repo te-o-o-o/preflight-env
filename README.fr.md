@@ -14,6 +14,7 @@
 - **Des plugins qui marchent vraiment.** `doctor` vérifie que chacun est installé, activé, que ses manifests sont valides et que les programmes qu'il appelle existent, et lance des smoke tests (ponytail doit afficher sa bannière). Il repère aussi les dépendances cachées, comme rtk qui a besoin d'un vrai binaire `rg`.
 - **Des commits propres par défaut.** Conventional Commits sur une ligne, pas de trailer `Co-Authored-By`, et un contrôle `commit-msg` qui refuse le reste (laissé de côté dans les repos qui gèrent leurs propres hooks). Votre propre règle tient dans un fichier Markdown.
 - **Un git qui roule tout seul.** Parlez d'un bug ou d'une idée que vous ne traitez pas maintenant et Claude propose d'ouvrir l'issue, dans votre format, avec le bon label (`bug`, `enhancement`, `documentation`, `question`, plus les vôtres). Terminez un travail et il propose la release : prochaine version calculée depuis vos commits (`feat` mineure, `fix` patch), brouillon du CHANGELOG, puis tag et push seulement avec votre accord. Il repère même une version du CHANGELOG jamais taguée.
+- **Une passe de CHANGELOG, jamais un barrage.** Les commits rapides et pas très propres restent possibles : `/changelog` rattrape après coup, depuis les commits visibles pour l'utilisateur arrivés après la dernière modification du CHANGELOG, rédigé pour l'utilisateur, jumeau FR compris, et suggère des tests de régression pour les corrections qui n'en ont pas. Doctor le signale, la release le fait en premier ; rien ne bloque jamais un commit pour ça.
 - **Vos secrets restent les vôtres.** Connexions et tokens sont des étapes que vous lancez vous-même ; rien ne demande un token dans le chat ni ne l'écrit dans un fichier.
 - **Prudent.** Chaque modification de `settings.json` ou `CLAUDE.md` est sauvegardée avant ; `plan` montre tout avant que `apply` ne le fasse.
 - **Templates de doc et audit.** Des modèles par défaut viennent avec le plugin, les vôtres vivent dans votre profil ; `audit` vérifie un repo ou un dossier entier.
@@ -39,9 +40,10 @@ Redémarrez Claude Code, puis lancez `/preflight`. Nécessite Node 18+ (déjà p
 | `/preflight templates` | personnaliser les templates de doc |
 | `/preflight audit` | vérifier vos projets contre les templates |
 | `/release` | proposer la prochaine version, puis bump, changelog, tag, push |
+| `/changelog` | la passe de CHANGELOG : changements manquants, tests suggérés pour les corrections |
 | `/issue` | ouvrir une issue depuis la conversation, ou fermer celle qu'un commit règle |
 
-Le même moteur tourne dans un terminal : `node bin/preflight.mjs scan | doctor | plan | apply [--dry-run] | audit [dossier] [--all] | release [dossier] | labels [dossier] [--fix] | config [clé] | validate`.
+Le même moteur tourne dans un terminal : `node bin/preflight.mjs scan | doctor | plan | apply [--dry-run] | audit [dossier] [--all] | release [dossier] | changelog [dossier] | labels [dossier] [--fix] | config [clé] | validate`.
 
 ## Configuration
 

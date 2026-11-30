@@ -21,6 +21,9 @@
 - Issue and release proposals are instructions in the session context, not hooks on every message: Claude judges when something is "not done now" far better than a keyword match.
 - Labels are added to a repo only by `labels --fix`, never deleted.
 
+- The changelog and tests are caught up in a pass, never enforced per commit: real work has quick, messy fixes, and a gate people bypass with `--no-verify` is worse than none. The commit-msg hook checks the message format only. The pass marks commits made after the last CHANGELOG.md edit: a cheap, honest signal; reading what `## Unreleased` already says is left to Claude.
+- A change "has a test" when it touched a test path or added test code (`#[test]`, `func Test`, `it(`…): path alone misses Rust tests written next to the code.
+
 ## Pitfalls
 
 - A new plugin only loads after restarting Claude Code.

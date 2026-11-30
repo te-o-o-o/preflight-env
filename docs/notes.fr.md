@@ -21,6 +21,9 @@
 - Les propositions d'issue et de release sont des consignes dans le contexte de session, pas des hooks sur chaque message : Claude juge bien mieux qu'une recherche de mots-clés ce qui « ne se fait pas maintenant ».
 - `labels --fix` ajoute des labels à un repo, il n'en supprime jamais.
 
+- Le CHANGELOG et les tests se rattrapent dans une passe, jamais imposés à chaque commit : le vrai travail a des corrections rapides et pas très propres, et un barrage qu'on contourne avec `--no-verify` est pire que rien. Le hook commit-msg ne vérifie que le format du message. La passe marque les commits faits après la dernière modification de CHANGELOG.md : un indice simple et honnête ; lire ce que dit déjà `## Unreleased` revient à Claude.
+- Un changement « a un test » quand il touche un chemin de test ou ajoute du code de test (`#[test]`, `func Test`, `it(`…) : le chemin seul rate les tests Rust écrits à côté du code.
+
 ## Pièges
 
 - Un nouveau plugin ne se charge qu'après un redémarrage de Claude Code.

@@ -11,7 +11,7 @@ Outside the global stack table on purpose: a Node script (stdlib only), because 
 | `schema.json` | every key a layer may hold | closed objects (`additionalProperties: false`) wherever a key can be mistyped; a new setting starts here |
 | `bin/preflight.mjs` | layers (resolve, merge, validate), scan, doctor, plan, apply, config, audit, release, labels, session-start | Node stdlib only; `session-start` must never fail a session; its only subprocess is local `git` (connectors are left to doctor) |
 | `skills/preflight` | the questionnaire and every `/preflight` mode | asks through AskUserQuestion (4 questions × 4 options max per call); never handles a secret |
-| `skills/release`, `skills/issue` | release flow, issues | never tag, push or create an issue without the user's yes |
+| `skills/release`, `skills/issue`, `skills/changelog` | release flow, issues, the changelog pass | never tag, push or create an issue without the user's yes; never make the changelog or tests a per-commit gate |
 | `skills/project-docs` | writes docs from the resolved templates | |
 | `hooks/hooks.json`, `.claude-plugin/` | plugin wiring | the hook calls `${CLAUDE_PLUGIN_ROOT}/bin/preflight.mjs` |
 | user layers | `~/.config/preflight-env/` (+ `projects/<name>/`), `<repo>/.preflight/` | never in this repo: the author's own profile is `te-o-o-o/preflight-profile` |

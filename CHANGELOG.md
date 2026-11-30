@@ -5,6 +5,8 @@
 ### Added
 
 - Layers: tool defaults, your profile, a team layer in a repo (`.preflight/`) and local layers for some folders (`projects/<name>/` in your profile), merged with one rule (objects merge, values replace, `null` removes, files replace by name); `config` shows where each value comes from, `validate` checks every layer against `schema.json` and suggests the key you meant.
+- Changelog pass: `changelog` lists the user-facing commits since the last tag that came after the last CHANGELOG edit and which fixes changed code without a test; `/changelog` writes the missing lines for users and offers the tests; doctor mentions it, `/release` runs it first. It never blocks a commit.
+- Setup ends with a read-only check-up of the project it runs in.
 - Commit check: a `commit-msg` hook that refuses messages outside the format, installed by default, left alone in repos that manage their own hooks, off per folder with `commits.check: false`.
 - Commit rule and issue templates are Markdown files you can replace per layer.
 

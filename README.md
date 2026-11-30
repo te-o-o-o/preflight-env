@@ -14,6 +14,7 @@
 - **Plugins that really work.** `doctor` checks each one is installed, enabled, that its manifests parse and the programs it calls exist, and runs smoke tests (ponytail must print its banner). It also catches hidden dependencies, like rtk needing a real `rg` binary.
 - **Clean commits by default.** Conventional Commits on one line, no `Co-Authored-By` trailer, and a `commit-msg` check that refuses anything else (left alone in repos that manage their own hooks). Your own rule is one Markdown file away.
 - **Git that runs itself.** Talk about a bug or an idea you will not fix now and Claude offers to open the issue, in your format, with the right label (`bug`, `enhancement`, `documentation`, `question`, plus your own). Finish a piece of work and it offers the release: next version from your commits (`feat` minor, `fix` patch), a changelog draft, then tag and push only when you say yes. It even spots a CHANGELOG version that was never tagged.
+- **A changelog pass, never a gate.** Quick and messy commits stay possible: `/changelog` catches up later, from the user-facing commits that came after the last CHANGELOG edit, written for users, French twin included, and suggests regression tests for fixes that have none. Doctor mentions it, release runs it first; nothing ever blocks a commit for it.
 - **Your secrets stay yours.** Logins and tokens are steps you run yourself; nothing asks for a token in the chat or writes one to a file.
 - **Safe.** Every change to `settings.json` or `CLAUDE.md` is backed up first; `plan` shows everything before `apply` does it.
 - **Doc templates and an audit.** Defaults ship with the plugin, your own live in your profile; `audit` checks one repo or a whole folder against them.
@@ -39,9 +40,10 @@ Restart Claude Code, then run `/preflight`. Requires Node 18+ (already there if 
 | `/preflight templates` | customise the doc templates |
 | `/preflight audit` | check your projects against the templates |
 | `/release` | propose the next version, then bump, changelog, tag, push |
+| `/changelog` | the changelog pass: missing user-facing changes, tests suggested for fixes |
 | `/issue` | open an issue from the conversation, or close one a commit implements |
 
-The same engine runs from a terminal: `node bin/preflight.mjs scan | doctor | plan | apply [--dry-run] | audit [dir] [--all] | release [dir] | labels [dir] [--fix] | config [key] | validate`.
+The same engine runs from a terminal: `node bin/preflight.mjs scan | doctor | plan | apply [--dry-run] | audit [dir] [--all] | release [dir] | changelog [dir] | labels [dir] [--fix] | config [key] | validate`.
 
 ## Configuration
 
