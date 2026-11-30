@@ -532,8 +532,10 @@ function sessionStart() {
     const cwd = process.env.CLAUDE_PROJECT_DIR || process.cwd();
     const r = resolve(cwd);
     if (!r.configured) {
-      const additionalContext = 'preflight-env is installed but this machine has no profile yet. In your first reply, offer to run /preflight to set up the environment.';
-      return void process.stdout.write(JSON.stringify({ systemMessage: 'preflight-env: not set up yet, run /preflight', hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext } }));
+      const dry = DRY ? ' PREFLIGHT_DRY_RUN is set: this is a trial, apply and labels will only preview.' : '';
+      const additionalContext = `preflight-env is installed but this machine has no profile yet (${tilde(PROFILE)}). In your first reply, offer to run /preflight to set up the environment.${dry}`;
+      const systemMessage = `preflight-env: not set up yet, run /preflight${DRY ? ' (dry run: nothing will be installed or written)' : ''}`;
+      return void process.stdout.write(JSON.stringify({ systemMessage, hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext } }));
     }
     const results = checks(r, { cwd });
     // git is local and fast (~20 ms): the one subprocess the hook allows itself.
