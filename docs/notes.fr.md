@@ -2,14 +2,19 @@
 
 ## Décisions
 
+- Une configuration en quatre couches (outil, profil, équipe, local), toutes de même forme, fusionnées selon la RFC 7386 (les objets fusionnent, les valeurs remplacent, null supprime) et les fichiers remplacés par chemin. Une règle pour tout au lieu d'une par fonctionnalité ; c'est l'ordre que Claude Code utilise lui-même pour ses réglages (utilisateur, projet, local).
+- La couche locale vit dans le profil (`projects/<nom>/` avec une liste `match`), pas dans le repo : au travail les repos sont partagés et rien de personnel ne peut y être commité.
+- Les valeurs en JSON, la prose en Markdown : une règle de commit ou un modèle d'issue se modifie comme un document, et le Markdown peut porter les bons et mauvais exemples qui font tenir une règle. Le format de stockage ne change rien à la façon dont Claude suit une règle ; seul le hook commit-msg l'impose.
+- Les listes qu'on complète sont des objets (`audit.require`, `full_prose_for` de caveman) : une couche ajoute, change ou retire une entrée sans réécrire la liste.
+- Le schéma est fermé par défaut et ne s'ouvre qu'à des points d'extension nommés (`catalog`, `git.labels`, `git.commitTypes`, les fichiers) : le cadre évolue par un changement de schéma, pas par accident.
+- Les conventions sont données par le hook de session plutôt qu'importées depuis `~/.claude/CLAUDE.md`, pour qu'une couche locale puisse les retirer ou les remplacer par dossier.
 - Un plugin pour le code, un profil dans `~/.config/preflight-env/` pour les données de l'utilisateur : le cache des plugins est remplacé à chaque mise à jour, le profil se modifie en direct et peut être un repo git.
 - Le questionnaire est un skill (Claude pose les questions via AskUserQuestion), pas un assistant en terminal : aucun code d'interface, et Claude peut expliquer chaque option à un débutant. La CLI fait la partie déterministe (scan, plan, apply).
 - Trois types d'outils : `plugin` (installé depuis un marketplace), `cli` (binaire dans le PATH), `folder` (un vault Obsidian, ce sont des fichiers Markdown : autoriser le dossier suffit, pas de serveur).
 - Les plugins officiels plutôt que `claude mcp add` brut : Notion, Atlassian, Linear et Slack ont chacun le leur dans le marketplace d'Anthropic, qui gère les particularités de chaque serveur (l'app Slack enregistrée).
 - GitHub et GitLab d'abord via `gh` et `glab` : une CLI couvre PR, issues, CI et releases. Le serveur MCP de GitHub n'est proposé que si `gh` ne peut pas être installé.
-- Les conventions sont importées depuis `~/.claude/CLAUDE.md` (`@~/.config/preflight-env/conventions.md`) plutôt qu'injectées par le hook : pas de limite à 10 000 caractères, et l'utilisateur voit d'où elles viennent.
 - Caveman n'a pas de hook : le hook de session injecte « actif par défaut, prose complète pour… » quand le profil le choisit.
-- Le format de commit et l'absence de trailer sont des défauts de l'outil, pas d'un profil : le hook injecte le format (`commitStyles` dans `catalog.json`, `conventional` sauf si le profil en choisit un autre ou `none`), et doctor désactive l'`attribution` de Claude Code sauf si le profil met `commits.attribution: true`. Sans ce réglage, les instructions de Claude Code ajoutent `Co-Authored-By` quoi que dise le format.
+- La règle de commit, l'absence de trailer et le contrôle des commits sont des défauts de l'outil : le hook donne `commits.md` à Claude, doctor désactive l'`attribution` de Claude Code sauf si une couche met `commits.attribution: true` (sans ça, les instructions de Claude Code ajoutent `Co-Authored-By` quoi que dise la règle), et installe le hook commit-msg sauf si `commits.check` vaut false.
 
 - Les défauts git viennent des projets de l'auteur : Conventional Commits, tags `vX.Y.Z`, `feat` fait monter la mineure et `fix` le patch, et avant la 1.0 un changement cassant ne fait monter que la mineure. Issues : un titre en phrase orientée utilisateur, un paragraphe de contexte, `## Behaviour`, `## Still open`.
 - Le hook de session lance `git` (local, ~20 ms) pour dire à Claude où vont les issues et si une release est due : le seul sous-processus qu'il s'autorise.

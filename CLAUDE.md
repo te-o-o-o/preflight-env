@@ -7,14 +7,14 @@ Outside the global stack table on purpose: a Node script (stdlib only), because 
 
 | Part | Role | Rule |
 |---|---|---|
-| `catalog.json` | the tools it knows, the questions, commit styles, git defaults (commit types and bumps, labels, issue templates) | data only; every install command or URL verified against official docs before it lands; `install` keys are `darwin`, `linux`, `win32` |
-| `bin/preflight.mjs` | scan, doctor, plan, apply, audit, release, labels, session-start | Node stdlib only; `session-start` must never fail a session; its only subprocess is local `git` (connectors are left to doctor) |
+| `defaults/` | the tool layer: `preflight.json`, `catalog.json`, `commits.md`, `issues/`, `templates/` | strict defaults; every install command or URL in the catalog verified against official docs before it lands; `install` keys are `darwin`, `linux`, `win32` |
+| `schema.json` | every key a layer may hold | closed objects (`additionalProperties: false`) wherever a key can be mistyped; a new setting starts here |
+| `bin/preflight.mjs` | layers (resolve, merge, validate), scan, doctor, plan, apply, config, audit, release, labels, session-start | Node stdlib only; `session-start` must never fail a session; its only subprocess is local `git` (connectors are left to doctor) |
 | `skills/preflight` | the questionnaire and every `/preflight` mode | asks through AskUserQuestion (4 questions × 4 options max per call); never handles a secret |
-| `skills/project-docs` | writes docs from the templates | |
 | `skills/release`, `skills/issue` | release flow, issues | never tag, push or create an issue without the user's yes |
-| `templates/` | default doc templates | `## ` headings = sections `audit` requires; English and `.fr.md` twins change together |
+| `skills/project-docs` | writes docs from the resolved templates | |
 | `hooks/hooks.json`, `.claude-plugin/` | plugin wiring | the hook calls `${CLAUDE_PLUGIN_ROOT}/bin/preflight.mjs` |
-| profile, `~/.config/preflight-env/` | the user's answers, conventions, templates | never in this repo: the author's own is in `te-o-o-o/preflight-profile` |
+| user layers | `~/.config/preflight-env/` (+ `projects/<name>/`), `<repo>/.preflight/` | never in this repo: the author's own profile is `te-o-o-o/preflight-profile` |
 
 ## Commands
 
@@ -22,12 +22,15 @@ Outside the global stack table on purpose: a Node script (stdlib only), because 
 - validate: `claude plugin validate .`
 - try: `claude --plugin-dir .`
 - against a profile elsewhere: `PREFLIGHT_PROFILE=~/workspace/preflight-profile node bin/preflight.mjs doctor`
-- Commit scopes: `catalog`, `cli`, `skills`, `templates`, `plugin`
+- Commit scopes: `catalog`, `schema`, `cli`, `skills`, `templates`, `plugin`
 - Release: bump `version` in `.claude-plugin/plugin.json` and the README badges → date the CHANGELOG → `chore: release X.Y.Z` → `git tag vX.Y.Z && git push --tags`
 
 ## Traps
 
 - `CLAUDE_CONFIG_DIR` and `PREFLIGHT_PROFILE` are read at import time: tests set them before importing the module.
+- A layer with any schema error is skipped whole and reported: half a layer applied is worse than none. Its tool-setting mistakes are reported too, or fixing one typo would only reveal the next.
+- SessionStart `additionalContext` is capped at 10,000 characters: conventions are inlined only while the whole context stays under 9,500, else Claude is told to read the file.
+- The commit-msg hook is plain sh with the commit types baked in: git runs it outside Claude Code, and it must not depend on the plugin's versioned cache path. Doctor rewrites it when the config changes; it never touches a repo with `core.hooksPath` or a hook of its own.
 - A plugin can be installed under another marketplace name than the catalog's (caveman came through the plugin directory): match on the bare name.
 - claude.ai connectors (Notion, Atlassian…) only show in `claude mcp list` (~5 s): check them in doctor, never in the hook.
 - rtk rewrites `rg` to `rtk rg`, which needs a real ripgrep binary; Claude Code's own `rg` is a shell function rtk cannot run.
