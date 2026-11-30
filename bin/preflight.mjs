@@ -376,14 +376,14 @@ export function repoInfo(dir, gitCfg = {}) {
   const host = !remote ? 'none' : hostname === 'github.com' ? 'github' : /gitlab/i.test(hostname) ? 'gitlab' : 'other';
   const prefix = (gitCfg.tag || 'v{version}').split('{version}')[0];
   const tag = git(dir, ['describe', '--tags', '--abbrev=0', '--match', `${prefix}[0-9]*`]);
-  const log = git(dir, ['log', '--no-merges', '--format=%s%x1f%b%x1e', ...(tag ? [`${tag}..HEAD`] : [])]) || '';
+  const log = git(dir, ['log', '--no-merges', '--format=%H%x1f%s%x1f%b%x1e', ...(tag ? [`${tag}..HEAD`] : [])]) || '';
   const commits = log
     .split('\x1e')
     .map((e) => e.trim())
     .filter(Boolean)
     .map((e) => {
-      const [subject, body = ''] = e.split('\x1f');
-      return { subject, ...(parseCommit(subject, body) || { type: null }) };
+      const [hash, subject, body = ''] = e.split('\x1f');
+      return { hash, subject, ...(parseCommit(subject, body) || { type: null }) };
     })
     .filter((c) => !/^chore: release /.test(c.subject));
   const current = tag ? tag.slice(prefix.length) : null;
@@ -391,7 +391,14 @@ export function repoInfo(dir, gitCfg = {}) {
   const changelog = path.join(top, 'CHANGELOG.md');
   const documented = fs.existsSync(changelog) ? /^## (\d+\.\d+\.\d+) \(\d{4}-\d{2}-\d{2}\)/m.exec(fs.readFileSync(changelog, 'utf8'))?.[1] : null;
   const untagged = documented && newer(documented, current) ? documented : null;
-  return { top, host, hostname, remote, tag, current, commits, untagged, ...nextVersion(current, commits, gitCfg.commitTypes || {}) };
+  // The changelog pass: user-facing commits made after the last CHANGELOG.md edit are probably not in it yet.
+  // Never enforced per commit: quick, messy fixes are part of real work; the pass happens before a release.
+  const lastEdit = git(dir, ['log', '-1', '--format=%H', '--', 'CHANGELOG.md']);
+  const after = new Set((git(dir, ['log', '--format=%H', ...(lastEdit ? [`${lastEdit}..HEAD`] : [])]) || '').split('\n').filter(Boolean));
+  for (const c of commits) c.afterChangelog = after.has(c.hash);
+  const userFacing = commits.filter((c) => c.breaking || !!gitCfg.commitTypes?.[c.type]?.changelog);
+  const pending = userFacing.filter((c) => c.afterChangelog);
+  return { top, host, hostname, remote, tag, current, commits, untagged, lastEdit, userFacing, pending, ...nextVersion(current, commits, gitCfg.commitTypes || {}) };
 }
 
 const HOOK_MARK = 'preflight-env commit-msg check';
@@ -459,6 +466,10 @@ export function gitContext(info, gitCfg) {
         'When a piece of work is finished and committed, offer the release once (release skill); never tag or push without the user saying yes.',
     );
   if (gitCfg.releases === false) out.push('Never offer releases in this repository.');
+  if (info.pending?.length)
+    out.push(
+      `${info.pending.length} user-facing commit(s) came after the last CHANGELOG.md edit. Do the changelog pass (changelog skill) before a release or when the user asks; never block or slow down work for it.`,
+    );
   return out.length ? `preflight-env, this repository: ${out.join(' ')}` : '';
 }
 
@@ -486,6 +497,9 @@ export function checks(r, { deep = false, cwd = null } = {}) {
   if (repo) {
     const hook = commitHookState(repo.top, config);
     if (hook) out.push(hook);
+    // Information, not a failure: the changelog catches up in a pass, it is never a blocker.
+    if (deep && repo.pending.length)
+      out.push({ area: 'changelog', ok: true, info: true, msg: `changelog: ${repo.pending.length} user-facing commit(s) since the last CHANGELOG.md edit, run the pass with /changelog`, actions: [] });
     if (deep && ['github', 'gitlab'].includes(repo.host)) {
       const bin = repo.host === 'github' ? 'gh' : 'glab';
       if (onPath(bin)) {
@@ -731,6 +745,42 @@ function releaseCmd(r, dir) {
   return 0;
 }
 
+// Tests are suggested, never required: a change "has a test" when it touched a test file or added test code.
+// ponytail: fixed patterns for the common languages, make them configurable when a real project needs it.
+const TEST_PATH = /(^|\/)(tests?|Tests|__tests__|spec)\/|_test\.(go|rs|py)$|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]+\.py$/;
+const TEST_CODE = /^\+.*(#\[test\]|#\[cfg\(test\)\]|func Test|@Test\b|#expect\(|\b(it|test|describe)\(\s*['"`])/m;
+const CODE = /\.(go|rs|swift|[cm]?[jt]sx?|py|rb|php|java|kt|cs|c|cc|cpp|h|lua)$/;
+export function testsTouched(dir, hash) {
+  const files = (git(dir, ['show', '--format=', '--name-only', hash]) || '').split('\n').filter(Boolean);
+  if (files.some((f) => TEST_PATH.test(f))) return 'yes';
+  const code = files.filter((f) => CODE.test(f));
+  if (!code.length) return 'no code';
+  return TEST_CODE.test(git(dir, ['show', '--format=', '-U0', hash, '--', ...code]) || '') ? 'yes' : 'none';
+}
+
+function changelogCmd(r, dir) {
+  const info = repoInfo(dir, r.config.git);
+  if (!info) return void console.log(`${dir} is not a git repository`) ?? 1;
+  const file = path.join(info.top, 'CHANGELOG.md');
+  const since = info.tag || 'the first commit';
+  if (!fs.existsSync(file)) console.log('CHANGELOG.md: missing');
+  else {
+    const text = fs.readFileSync(file, 'utf8');
+    const unreleased = /^## Unreleased\s*\n([\s\S]*?)(?=^## |$(?![\s\S]))/im.exec(text)?.[1].trim();
+    console.log(`CHANGELOG.md: last edited in ${info.lastEdit?.slice(0, 7) || '?'}${unreleased ? `\n## Unreleased:\n${unreleased}` : ', no "## Unreleased" section'}`);
+  }
+  if (!info.userFacing.length) return void console.log(`\nno user-facing commit since ${since}`) ?? 0;
+  console.log(`\nuser-facing commits since ${since} (✗ = after the last CHANGELOG edit, probably missing):`);
+  let untested = 0;
+  for (const c of info.userFacing) {
+    const t = testsTouched(info.top, c.hash);
+    if (t === 'none' && c.type === 'fix') untested++;
+    console.log(`  ${c.afterChangelog ? '✗' : '✓'} ${c.hash.slice(0, 7)} ${c.subject}   tests: ${t}`);
+  }
+  console.log(`\n${info.pending.length} probably missing from the changelog${untested ? `; ${untested} fix(es) changed code without a test (a suggestion, not a rule)` : ''}`);
+  return 0;
+}
+
 function labelsCmd(r, dir, fix) {
   const info = repoInfo(dir, r.config.git);
   if (!info || !['github', 'gitlab'].includes(info.host)) return void console.log('labels: needs a GitHub or GitLab origin') ?? 1;
@@ -781,6 +831,7 @@ const USAGE = `preflight <command>
   validate                     check every layer against the schema
   audit [dir] [--all]          check a project (or every git repo under dir) against the templates
   release [dir]                last tag, commits since, next version and a changelog draft
+  changelog [dir]              the changelog pass: user-facing commits since the last tag, which came after the last CHANGELOG edit, which fixes have no test
   labels [dir] [--fix]         labels missing from the GitHub/GitLab repo (create them with --fix)
   git-config                   the resolved git settings and the issue templates and commit rule files
   session-start                SessionStart hook output (JSON)
@@ -811,6 +862,8 @@ function main() {
       return auditCmd(args[0], flags.has('--all'));
     case 'release':
       return releaseCmd(resolve(dirArg), dirArg);
+    case 'changelog':
+      return changelogCmd(resolve(dirArg), dirArg);
     case 'labels':
       return labelsCmd(resolve(dirArg), dirArg, flags.has('--fix') && !DRY);
     case 'git-config': {
@@ -829,7 +882,7 @@ function main() {
       const results = checks(r, { deep: true, cwd });
       if (cmd === 'doctor') {
         console.log(`layers: ${r.layers.join(' → ')}`);
-        for (const x of results) console.log(`${x.ok ? 'ok  ' : 'FAIL'} ${x.msg}`);
+        for (const x of results) console.log(`${x.info ? 'info' : x.ok ? 'ok  ' : 'FAIL'} ${x.msg}`);
         return results.every((x) => x.ok) ? 0 : 1;
       }
       const actions = plan(results, args);

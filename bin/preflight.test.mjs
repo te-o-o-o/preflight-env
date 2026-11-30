@@ -244,17 +244,23 @@ test('repoInfo and gitContext on a real repo', () => {
   g('tag', 'v0.1.0');
   for (const msg of ['fix: crash on empty input', 'docs: explain', 'chore: release 0.1.1', 'Update README.md']) g('commit', '-q', '--allow-empty', '-m', msg);
   write(path.join(dir, 'CHANGELOG.md'), '# Changelog\n\n## 0.1.1 (2026-11-30)\n');
+  g('add', 'CHANGELOG.md');
+  g('commit', '-q', '-m', 'docs: date the changelog');
+  g('commit', '-q', '--allow-empty', '-m', 'feat: after the changelog edit');
   const gitCfg = m.resolve(dir).config.git;
   const info = m.repoInfo(dir, gitCfg);
   assert.equal(info.host, 'gitlab');
   assert.equal(info.hostname, 'gitlab.corp.lan');
-  assert.deepEqual(info.commits.map((x) => x.subject), ['Update README.md', 'docs: explain', 'fix: crash on empty input']);
-  assert.equal(info.version, '0.1.1');
+  assert.deepEqual(info.commits.map((x) => x.subject), ['feat: after the changelog edit', 'docs: date the changelog', 'Update README.md', 'docs: explain', 'fix: crash on empty input']);
+  assert.deepEqual(info.userFacing.map((x) => x.subject), ['feat: after the changelog edit', 'fix: crash on empty input']);
+  assert.deepEqual(info.pending.map((x) => x.subject), ['feat: after the changelog edit']); // the fix came before the CHANGELOG edit
+  assert.equal(info.version, '0.2.0');
   assert.equal(info.untagged, '0.1.1');
   const text = m.gitContext(info, gitCfg);
   assert.match(text, /Issues go to GitLab \(glab, gitlab\.corp\.lan\)/);
   assert.match(text, /never tagged/);
-  assert.match(text, /next release would be v0\.1\.1 \(patch\)/);
+  assert.match(text, /next release would be v0\.2\.0 \(minor\)/);
+  assert.match(text, /1 user-facing commit\(s\) came after the last CHANGELOG\.md edit.*never block/);
   const off = m.gitContext(info, { ...gitCfg, issues: false, releases: false });
   assert.match(off, /Never offer to open issues/);
   assert.match(off, /Never offer releases/);
@@ -279,4 +285,18 @@ test('session context: caveman, commit rule, problems, conventions inlined or po
   const long = m.sessionContext(r, results);
   assert.match(long, /too long to inline here: read that file/);
   assert.ok(long.length < 10000);
+});
+
+test('testsTouched: a test file, test code added next to the code, code without a test, no code', () => {
+  const { dir, g } = repo();
+  const commit = (files, msg) => {
+    for (const [f, c] of Object.entries(files)) write(path.join(dir, f), c);
+    g('add', '-A');
+    g('commit', '-q', '-m', msg);
+    return execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD']).toString().trim();
+  };
+  assert.equal(m.testsTouched(dir, commit({ 'grid.go': 'package x', 'grid_test.go': 'package x' }, 'feat: grid')), 'yes');
+  assert.equal(m.testsTouched(dir, commit({ 'src/lib.rs': 'fn a() {}\n#[cfg(test)]\nmod t { #[test] fn works() {} }' }, 'fix: inline rust test')), 'yes');
+  assert.equal(m.testsTouched(dir, commit({ 'src/main.swift': 'let a = 1' }, 'fix: no test')), 'none');
+  assert.equal(m.testsTouched(dir, commit({ 'README.md': 'hi' }, 'fix: typo in the readme')), 'no code');
 });
