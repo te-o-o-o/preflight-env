@@ -113,7 +113,7 @@ test('plan installs a shared plugin once (jira + confluence)', () => {
 test('checks: attribution and conventions import, then the session context', () => {
   write(path.join(profileDir, 'conventions.md'), '# mine');
   write(path.join(claude, 'CLAUDE.md'), '@RTK.md');
-  const profile = { language: 'fr', tools: { caveman: {} }, commits: { attribution: false } };
+  const profile = { language: 'fr', tools: { caveman: {} } }; // no commits key: defaults apply
   const results = checks(profile, catalog);
   const byArea = Object.fromEntries(results.map((r) => [r.area, r]));
   assert.equal(byArea.commits.ok, false);
@@ -125,4 +125,14 @@ test('checks: attribution and conventions import, then the session context', () 
   assert.match(text, /caveman mode is ON/);
   assert.match(text, /full, normal prose for: code reviews/);
   assert.match(text, /commits: Claude still adds/);
+  assert.match(text, /Conventional Commits on one line, no body, no trailer/);
+});
+
+test('commit defaults: attribution checked unless the profile turns it on, style can be changed or turned off', () => {
+  const areas = (p) => checks(p, catalog).map((r) => r.area);
+  assert.ok(areas({ tools: {} }).includes('commits'));
+  assert.ok(!areas({ tools: {}, commits: { attribution: true } }).includes('commits'));
+  const text = (commits) => sessionContext({ tools: {}, commits }, catalog, []);
+  assert.match(text({ style: 'conventional-body' }), /A short body explaining why/);
+  assert.doesNotMatch(text({ style: 'none' }), /Commit messages/);
 });

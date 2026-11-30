@@ -181,7 +181,8 @@ export function checks(profile, catalog, { deep = false } = {}) {
   const ctx = { settings, mcp, deep };
   const out = Object.entries(profile.tools || {}).map(([id, params]) => toolState(id, catalog.tools[id], { ...catalog.tools[id]?.defaults, ...params }, ctx));
 
-  if (profile.commits?.attribution === false) {
+  // No Claude trailer on commits or PRs unless the profile asks for one: commits belong to their author.
+  if ((profile.commits?.attribution ?? false) === false) {
     const off = settings.attribution?.commit === '' && settings.attribution?.pr === '';
     out.push({
       area: 'commits',
@@ -217,6 +218,9 @@ export function sessionContext(profile, catalog, results) {
         `Switch to full, normal prose for: ${prose.join('; ')}. Code, commit messages and documentation are always written normally.`,
     );
   }
+  // A commit format by default for everyone; "none" leaves it to the user's own conventions.
+  const style = profile.commits?.style ?? 'conventional';
+  if (style !== 'none' && catalog.commitStyles?.[style]) ctx.push(`preflight-env: ${catalog.commitStyles[style]}`);
   const bad = results.filter((c) => !c.ok);
   if (bad.length)
     ctx.push(

@@ -1,4 +1,8 @@
 {
+  "commitStyles": {
+    "conventional": "Commit messages: Conventional Commits on one line, no body, no trailer: never add Co-Authored-By or any other trailer. Format `type(scope): subject` with type in feat, fix, docs, refactor, perf, test, style, chore, ci. The subject is lowercase, imperative, and describes the user-visible result. Take the scope from the project's CLAUDE.md list; no scope when nothing fits. One change per commit; releases are `chore: release X.Y.Z`.",
+    "conventional-body": "Commit messages: Conventional Commits. First line `type(scope): subject` with type in feat, fix, docs, refactor, perf, test, style, chore, ci; lowercase imperative subject describing the user-visible result. A short body explaining why when it is not obvious. No trailer: never add Co-Authored-By or any other trailer. One change per commit."
+  },
   "questions": [
     { "id": "code", "title": "Where is your code hosted?", "multi": true, "options": ["github", "gitlab"] },
     { "id": "docs", "title": "Where do your docs and notes live?", "multi": true, "options": ["obsidian", "notion", "confluence"] },

@@ -23,12 +23,12 @@ Talk in the user's language. For a beginner, one short sentence per new term (MC
    - Obsidian picked → ask the vault path (free text through "Other"); check it exists.
    - Caveman picked → keep the default full-prose cases unless the user wants to change them.
    - Ponytail picked → level (lite / full / ultra), default full.
-   - Commit trailers: ask whether Claude may add "Co-Authored-By" to commits (sets `commits.attribution`).
-5. Write `config.json` (create the folder):
+   - Commit format (one question): Conventional Commits on one line (recommended, the default) / Conventional Commits with a short body / my own rules (`none`). Then say in one line that Claude never adds a Co-Authored-By trailer by default; only if the user asks for it, set `commits.attribution: true`.
+5. Write `config.json` (create the folder). Leave out `commits` when the user kept the defaults:
    ```json
    { "language": "fr", "level": "beginner|advanced", "author": "<git config user.name>",
      "tools": { "<tool id>": { <params, e.g. "vault": "~/Notes", "level": "full"> } },
-     "commits": { "attribution": false } }
+     "commits": { "style": "conventional|conventional-body|none", "attribution": true } }
    ```
    A re-run keeps what the user did not change. Never write secrets in it.
 6. `preflight plan` → show the plan as a short list: what will be installed, enabled, written; what is left to the user. Ask once to go ahead (AskUserQuestion: apply all / let me pick / not now).
