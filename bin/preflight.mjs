@@ -247,6 +247,25 @@ export function pluginProblems(dir) {
   return [...new Set(out)];
 }
 
+// Folders an app knows about (Obsidian's vaults), most recent first: the setup uses them instead of asking for a path.
+export function discoverFolders(tool) {
+  const d = tool?.discover;
+  if (!d) return [];
+  const expand = (p) => expandHome(p.replace('%APPDATA%', process.env.APPDATA || ''));
+  const keys = d.path.split('.');
+  const found = [];
+  const visit = (node, i, parent) => {
+    if (i === keys.length) {
+      if (typeof node === 'string' && fs.existsSync(node)) found.push({ path: node, rank: Number(parent?.[d.rank]) || 0 });
+      return;
+    }
+    if (!isObj(node)) return;
+    for (const k of keys[i] === '*' ? Object.keys(node) : [keys[i]]) visit(node[k], i + 1, node);
+  };
+  for (const f of d.files?.[OS] || []) visit(readJSON(expand(f), null), 0, null);
+  return found.sort((a, b) => b.rank - a.rank).map((f) => f.path);
+}
+
 // An install hint is either a command (run by `apply`) or a URL (shown to the user).
 const installAction = (hint, what) =>
   !hint ? { manual: `install ${what} (no known command for ${OS})` } : /^https?:/.test(hint) ? { manual: `install ${what}: ${hint}` } : { run: hint };
@@ -326,8 +345,8 @@ export function toolState(id, tool, params, ctx) {
   }
 
   if (tool.kind === 'folder') {
-    const dir = expandHome(params[tool.param]);
-    if (!dir) return res(false, `no ${tool.param} folder set`, [{ manual: `run /preflight set to give the ${tool.param} folder` }]);
+    const dir = expandHome(params[tool.param]) || discoverFolders(tool)[0];
+    if (!dir) return res(false, `no ${tool.param} folder set or found`, [{ manual: `run /preflight set to give the ${tool.param} folder` }]);
     if (!fs.existsSync(dir)) return res(false, `${dir} does not exist`, [{ manual: `fix tools.${id}.${tool.param} in your preflight.json` }]);
     const dirs = ctx.settings.permissions?.additionalDirectories || [];
     if (dirs.some((d) => path.resolve(expandHome(d)) === path.resolve(dir))) return res(true, `${tilde(dir)} readable by Claude`);
@@ -670,12 +689,18 @@ export function scan(r, cwd = process.cwd()) {
         .filter(([, t]) => t.questions?.[qid])
         .map(([id, t]) => {
           const s = toolState(id, t, toolParams(config, id), ctx);
-          return { id, label: t.label, why: t.why, fallback: t.fallback, picked: id in (config.tools || {}), ready: s.ok, status: s.msg };
+          return { id, label: t.label, why: t.why, fallback: t.fallback, picked: id in (config.tools || {}), ready: s.ok, status: s.msg, ...(t.discover ? { found: discoverFolders(t).map(tilde) } : {}) };
         }),
     }));
   const top = git(cwd, ['rev-parse', '--show-toplevel']);
   const project = top ? { name: path.basename(top), languages: detectLanguages(top, config.catalog), hosts: detectHosts(top) } : null;
-  return { os: OS, profile: PROFILE, configured: r.configured, layers: r.layers, project, current: { ...config, catalog: undefined, questions: undefined }, questions };
+  // How used to Claude Code the user is, so the setup does not have to ask.
+  const projects = path.join(CLAUDE, 'projects');
+  const experience = {
+    plugins: Object.keys(readJSON(path.join(CLAUDE, 'plugins', 'installed_plugins.json'), {}).plugins || {}).length,
+    projects: fs.existsSync(projects) ? fs.readdirSync(projects).length : 0,
+  };
+  return { os: OS, profile: PROFILE, configured: r.configured, layers: r.layers, project, experience, current: { ...config, catalog: undefined, questions: undefined }, questions };
 }
 
 // --- audit: does a project follow the templates? ---

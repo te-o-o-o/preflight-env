@@ -307,6 +307,46 @@
           "additionalProperties": {
             "type": "boolean"
           }
+        },
+        "discover": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "folder: where the app lists its folders, so the setup finds them instead of asking.",
+          "properties": {
+            "files": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "darwin": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "linux": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "win32": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": "JSON files per OS; ~ and %APPDATA% are expanded."
+            },
+            "path": {
+              "type": "string",
+              "description": "Where the folder paths are in that JSON, * for every key: vaults.*.path"
+            },
+            "rank": {
+              "type": "string",
+              "description": "Sibling key used to put the most recent first: ts"
+            }
+          }
         }
       }
     }
