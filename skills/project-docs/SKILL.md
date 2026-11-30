@@ -5,10 +5,10 @@ description: Create or update a project's documentation from the user's template
 
 # project-docs
 
-Templates: `~/.claude/agent-env/templates/`. The project mirrors that tree.
+Templates: `templates/` in the profile (`~/.config/preflight-env/`) when it exists, else `../../templates/` from this skill's base directory. The project mirrors that tree.
 
 ## New file
-1. Copy the template, fill `{{name}}`, `{{pitch}}`, `{{version}}`, `{{stack}}`, `{{os}}`, `{{year}}`, `{{author}}` (from `~/.claude/agent-env/config.json`), `{{date}}` from the repo itself (manifest, go.mod, Cargo.toml, git log). Ask only for what the repo cannot tell (usually the pitch).
+1. Copy the template, fill `{{name}}`, `{{pitch}}`, `{{version}}`, `{{stack}}`, `{{os}}`, `{{year}}`, `{{author}}` (from the profile `config.json`), `{{date}}` from the repo itself (manifest, go.mod, Cargo.toml, git log). Ask only for what the repo cannot tell (usually the pitch).
 2. Keep every `## ` heading of the template: the audit requires them. Replace HTML comments with real content or leave them when it is not known yet. Never invent features, numbers or OS support.
 3. Write the `.fr.md` twin in the same pass, same sections in the same order.
 
@@ -18,4 +18,4 @@ Templates: `~/.claude/agent-env/templates/`. The project mirrors that tree.
 - docs/notes: decisions, pitfalls, and "Verified, per OS" only for what actually ran on that OS.
 
 ## Check
-`node ~/.claude/agent-env/bin/agent-env.mjs audit .` must pass for the files touched.
+`node <this skill's base directory>/../../bin/preflight.mjs audit .` must pass for the files touched.
