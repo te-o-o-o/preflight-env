@@ -36,7 +36,7 @@ Talk in the user's language. For a beginner, one short sentence per new term (MC
    - git habits: no questions, the defaults apply (issues and releases offered, commit format checked, no Co-Authored-By, default labels). One recap line says so and that any of it changes by asking ("turn off issues on my work folder").
    Outside a project, or when nothing is detected, ask these as questions instead.
 3. Questions, as few rounds as possible: pack up to 4 questions per AskUserQuestion call, all `multiSelect` except experience.
-   - Never ask the language: use the one the user writes in, and store it as `language`.
+   - Never ask the language: use the one the user writes in; when they only typed `/preflight`, `scan.language` (the system language). Store it as `language`.
    - Never ask the experience when `scan.experience` answers it: plugins installed or 5+ projects → `advanced`. Only a fresh Claude Code (no plugin, under 5 projects) gets the question (new / used to it), in round 1.
    - Round 1: the first remaining scan questions.
    - Then the remaining scan questions (docs, tasks, chat, frontend…), plus the folders question packed into the last round:

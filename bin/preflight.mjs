@@ -744,7 +744,10 @@ export function scan(r, cwd = process.cwd()) {
     plugins: Object.keys(readJSON(path.join(CLAUDE, 'plugins', 'installed_plugins.json'), {}).plugins || {}).length,
     projects: fs.existsSync(projects) ? fs.readdirSync(projects).length : 0,
   };
-  return { os: OS, profile: PROFILE, configured: r.configured, layers: r.layers, project, experience, current: { ...config, catalog: undefined, questions: undefined }, questions };
+  // The system language, for when the user only typed /preflight. macOS keeps it outside LANG (often en_US).
+  const apple = OS === 'darwin' ? (spawnSync('defaults', ['read', '-g', 'AppleLanguages'], { encoding: 'utf8' }).stdout || '').match(/[a-z]{2}/)?.[0] : null;
+  const language = apple || (process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale || 'en').slice(0, 2).toLowerCase();
+  return { os: OS, language, profile: PROFILE, configured: r.configured, layers: r.layers, project, experience, current: { ...config, catalog: undefined, questions: undefined }, questions };
 }
 
 // --- audit: does a project follow the templates? ---
