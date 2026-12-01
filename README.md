@@ -67,7 +67,7 @@ Each layer may hold:
 | `issues/<kind>.md` | issue templates (`bug`, `enhancement`, or your own kinds) |
 | `templates/…` | doc templates, checked by `audit` |
 
-One rule everywhere: objects merge key by key, values replace, `null` removes; a file replaces the one at the same path below it, and `"files": { "templates/CLAUDE.md": null }` removes one. `schema.json` lists every key: a typo is an error with a suggestion, not a silent no-op. `preflight config` shows each value and the layer it comes from.
+One rule everywhere: objects merge key by key, values replace, `null` removes; a file replaces the one at the same path below it, and `"files": { "templates/CLAUDE.md": null }` removes one. `schema.json` lists every key: a typo is an error with a suggestion, not a silent no-op. `preflight config` shows each value and the layer it comes from. A tool works the same way: `"tools": { "jira": {} }` in your work folder's layer means Claude uses Jira there and nowhere else; it is still installed once for the whole machine.
 
 A work folder where you want no issues, no releases, no commit check and none of your personal conventions, without writing anything in the team's repos:
 

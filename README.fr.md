@@ -67,7 +67,7 @@ Chaque couche peut contenir :
 | `issues/<type>.md` | les modèles d'issue (`bug`, `enhancement`, ou vos propres types) |
 | `templates/…` | les modèles de doc, vérifiés par `audit` |
 
-Une seule règle partout : les objets fusionnent clé par clé, les valeurs remplacent, `null` supprime ; un fichier remplace celui du même chemin en dessous, et `"files": { "templates/CLAUDE.md": null }` en retire un. `schema.json` liste toutes les clés : une faute de frappe est une erreur avec suggestion, pas un réglage ignoré en silence. `preflight config` montre chaque valeur et la couche d'où elle vient.
+Une seule règle partout : les objets fusionnent clé par clé, les valeurs remplacent, `null` supprime ; un fichier remplace celui du même chemin en dessous, et `"files": { "templates/CLAUDE.md": null }` en retire un. `schema.json` liste toutes les clés : une faute de frappe est une erreur avec suggestion, pas un réglage ignoré en silence. `preflight config` montre chaque valeur et la couche d'où elle vient. Pareil pour un outil : `"tools": { "jira": {} }` dans la couche de votre dossier pro, et Claude utilise Jira là et nulle part ailleurs ; il reste installé une seule fois pour toute la machine.
 
 Un dossier pro sans issues, sans releases, sans contrôle des commits et sans vos conventions perso, sans rien écrire dans les repos de l'équipe :
 

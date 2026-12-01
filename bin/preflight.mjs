@@ -359,6 +359,20 @@ export function toolState(id, tool, params, ctx) {
 
 const toolParams = (config, id) => mergePatch(config.catalog?.[id]?.defaults || {}, config.tools?.[id] || {});
 
+// Tools install once for the whole machine (plugins and connectors have no folder scope), so doctor and
+// apply also cover the ones a folder layer adds, wherever they run. The folder only decides what Claude uses.
+export function machineTools(r) {
+  const out = { tools: { ...r.config.tools }, catalog: { ...r.config.catalog } };
+  const projects = path.join(PROFILE, 'projects');
+  for (const n of fs.existsSync(projects) ? fs.readdirSync(projects).sort() : []) {
+    const m = loadLayer(`local:${n}`, path.join(projects, n)).match?.[0];
+    if (!m) continue;
+    const { config } = resolve(expandHome(m));
+    for (const [id, v] of Object.entries(config.tools || {})) if (!(id in out.tools)) [out.tools[id], out.catalog[id]] = [v, config.catalog?.[id]];
+  }
+  return out;
+}
+
 // --- git: commits, releases, labels ---
 
 export function parseCommit(subject, body = '') {
@@ -501,7 +515,8 @@ export function checks(r, { deep = false, cwd = null } = {}) {
   const mcp = deep ? spawnSync('claude', ['mcp', 'list'], { encoding: 'utf8', timeout: 60000, shell: OS === 'win32' }).stdout || '' : null;
   const ctx = { settings, mcp, deep };
   const out = [...r.errors, ...toolErrors(config)].map((e) => ({ area: 'config', ok: false, msg: `config: ${e}`, actions: [] }));
-  for (const id of Object.keys(config.tools || {})) if (config.catalog?.[id]) out.push(toolState(id, config.catalog[id], toolParams(config, id), ctx));
+  const all = deep ? machineTools(r) : config;
+  for (const id of Object.keys(all.tools || {})) if (all.catalog?.[id]) out.push(toolState(id, all.catalog[id], toolParams(all, id), ctx));
 
   // No Claude trailer on commits or PRs unless a layer asks for one: commits belong to their author.
   if (config.commits?.attribution !== true) {

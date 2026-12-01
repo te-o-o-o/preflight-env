@@ -41,7 +41,7 @@ Talk in the user's language. For a beginner, one short sentence per new term (MC
    - Round 1: the first remaining scan questions.
    - Then the remaining scan questions (docs, tasks, chat, frontend…), plus the folders question packed into the last round:
      - `scan.project.contexts` not empty → "Do any of these folders need other rules (work, client)?", multiSelect, one option per detected folder with its repos and hosts ("~/work/acme: 9 repos on gitlab.example.com"), plus "None";
-     - nothing detected → do not ask; the recap says folders with other rules can be added later by asking.
+     - nothing detected → do not ask; the recap says, in one line, that a tool or a rule for some folders only can be added later by asking ("Jira only in ~/dev/client-x").
    - Never invent a path, a name or a value as an option to fill the 2-option minimum: options are things the scan found, or "None"/"Other".
    - A tool can be in several questions (Notion holds docs and tasks): ask once, and when it shows up again mark it "(already picked)".
    - Label = tool label, plus " (ready)" when `ready`, or " (found: <path>)" when it has `found` folders.
@@ -49,7 +49,10 @@ Talk in the user's language. For a beginner, one short sentence per new term (MC
 4. Follow-ups only when an answer needs one:
    - Obsidian → no question when the option has `found` vaults: take the first (most recently opened), name the others in the recap. Ask the path (through "Other") only when none is found.
    - Ponytail, caveman and rtk are default tools (picked by the tool layer): never offered, installed with the rest, one recap line says so. Someone who does not want one: `"tools": { "caveman": null }` in their profile.
-   - A folder with other rules → its name is the folder's name (no question), then one multiSelect question for that context: "Offer issues", "Offer releases", "Check the commit format", "Apply my conventions and doc templates". Write `projects/<name>/preflight.json` with `"match"` and only what differs (e.g. `"git": { "issues": false }`, `"commits": { "check": false }`, `"files": { "conventions.md": null, "templates": null }`).
+   - A folder with other rules → its name is the folder's name (no question), then for that context, in one round (one question each, folders side by side up to 4):
+     - "Rules in <folder>", multiSelect: "Offer issues", "Offer releases", "Check the commit format", "Apply my conventions and doc templates";
+     - "Which tools are only for <folder>?", multiSelect, one option per tool picked in the docs, tasks and chat questions, plus "None". Skip it when none was picked.
+     Write `projects/<name>/preflight.json` with `"match"` and only what differs (e.g. `"git": { "issues": false }`, `"commits": { "check": false }`, `"files": { "conventions.md": null, "templates": null }`). Tools only for that folder go in its `"tools"`, not in the profile: Claude uses them there only, but they are installed for the whole machine (plugins and connectors have no folder scope), so `plan` and `apply` cover them from anywhere.
 5. Write `preflight.json` in the profile (create the folder) with only what differs from the defaults:
    ```json
    { "$schema": "…", "language": "fr", "level": "beginner|advanced", "author": "<git config user.name>",
@@ -74,7 +77,7 @@ Talk in the user's language. For a beginner, one short sentence per new term (MC
 
 ## set / context
 
-Change one thing without the questionnaire. Find the right layer first: everywhere → profile; some folders → a local layer (create `projects/<name>/` with `"match"` if needed). Ask only about that thing (AskUserQuestion), edit the smallest key, `preflight validate`, `preflight config <key>` to show the result, then plan → confirm → apply. A new tool unknown to the catalog → add it in the layer's `catalog.json`, same shape as the plugin's `defaults/catalog.json`.
+Change one thing without the questionnaire. Find the right layer first: everywhere → profile; some folders → a local layer (create `projects/<name>/` with `"match"` if needed). Same for a tool: "Jira only at work" → `"tools": { "jira": {} }` in that folder's layer. Ask only about that thing (AskUserQuestion), edit the smallest key, `preflight validate`, `preflight config <key>` to show the result, then plan → confirm → apply. A new tool unknown to the catalog → add it in the layer's `catalog.json`, same shape as the plugin's `defaults/catalog.json`.
 
 ## templates
 

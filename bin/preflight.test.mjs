@@ -394,3 +394,15 @@ test('no changelog pass without a CHANGELOG.md or with releases off', () => {
   assert.equal(m.repoInfo(dir, gitCfg).pending.length, 1);
   assert.deepEqual(m.repoInfo(dir, { ...gitCfg, releases: false }).pending, []);
 });
+
+test('a tool picked for one folder is used there only but installed for the whole machine', () => {
+  resetProfile({ tools: { obsidian: {} } });
+  const work = tmp('work');
+  write(path.join(profile, 'projects', 'work', 'preflight.json'), { match: [work], tools: { notion: {}, jira: {} } });
+  const elsewhere = m.resolve(tmp('perso'));
+  assert.ok(!('notion' in elsewhere.config.tools));
+  assert.ok('notion' in m.resolve(work).config.tools);
+  const all = m.machineTools(elsewhere);
+  for (const id of ['obsidian', 'notion', 'jira', 'ponytail']) assert.ok(id in all.tools, id);
+  assert.equal(all.catalog.notion.kind, 'plugin');
+});
