@@ -371,3 +371,26 @@ test('detectContexts finds folders next to the project that group several repos'
   const found = m.detectContexts(path.join(ws, 'app'));
   assert.deepEqual(found.map((c) => [path.basename(c.path), c.repos, c.hosts]), [['work', 2, { 'gitlab.corp.lan': 2 }]]); // client has one repo: not a group
 });
+
+test('session summary: layers, tools, git rules of this folder, problems', () => {
+  resetProfile({ tools: { ponytail: { level: 'lite' }, github: {} } });
+  const { dir, g } = repo();
+  g('commit', '-q', '--allow-empty', '-m', 'feat: first');
+  write(path.join(dir, 'CHANGELOG.md'), '# Changelog\n');
+  const r = m.resolve(dir);
+  const text = m.sessionSummary(r, m.repoInfo(dir, r.config.git), 2);
+  const name = path.basename(dir);
+  assert.equal(text, `preflight-env (tool → profile): ponytail lite, caveman, rtk, github\n${name}: issues on · releases on · commit check on · v0.1.0 due · 1 not in the changelog\n⚠ 2 problem(s), run /preflight doctor`);
+  assert.equal(m.sessionSummary(r, null), 'preflight-env (tool → profile): ponytail lite, caveman, rtk, github');
+});
+
+test('no changelog pass without a CHANGELOG.md or with releases off', () => {
+  resetProfile();
+  const { dir, g } = repo();
+  g('commit', '-q', '--allow-empty', '-m', 'feat: first');
+  const gitCfg = m.resolve(dir).config.git;
+  assert.deepEqual(m.repoInfo(dir, gitCfg).pending, []);
+  write(path.join(dir, 'CHANGELOG.md'), '# Changelog\n');
+  assert.equal(m.repoInfo(dir, gitCfg).pending.length, 1);
+  assert.deepEqual(m.repoInfo(dir, { ...gitCfg, releases: false }).pending, []);
+});

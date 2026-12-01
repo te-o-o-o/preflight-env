@@ -29,6 +29,10 @@
       "type": "string",
       "description": "Expected copyright holder in LICENSE files, {{author}} in templates."
     },
+    "summary": {
+      "type": "boolean",
+      "description": "Show the config in force (layers, tools, git rules of this folder) at session start. Default true."
+    },
     "tools": {
       "type": "object",
       "description": "The tools you picked: key = catalog id, value = its settings ({} for none). null removes a tool picked by a lower layer.",

@@ -416,7 +416,8 @@ export function repoInfo(dir, gitCfg = {}) {
   const after = new Set((git(dir, ['log', '--format=%H', ...(lastEdit ? [`${lastEdit}..HEAD`] : [])]) || '').split('\n').filter(Boolean));
   for (const c of commits) c.afterChangelog = after.has(c.hash);
   const userFacing = commits.filter((c) => c.breaking || !!gitCfg.commitTypes?.[c.type]?.changelog);
-  const pending = userFacing.filter((c) => c.afterChangelog);
+  // No CHANGELOG.md, or releases off for this folder: the project does not keep one, there is nothing to catch up.
+  const pending = fs.existsSync(path.join(top, 'CHANGELOG.md')) && gitCfg.releases !== false ? userFacing.filter((c) => c.afterChangelog) : [];
   return { top, host, hostname, remote, tag, current, commits, untagged, lastEdit, userFacing, pending, ...nextVersion(current, commits, gitCfg.commitTypes || {}) };
 }
 
@@ -559,6 +560,26 @@ export function sessionContext(r, results, repo = null) {
   return ctx.filter(Boolean).join('\n\n');
 }
 
+// What the user sees at session start: the layers in force here, the tools, and the git rules of this folder.
+export function sessionSummary(r, repo, bad = 0) {
+  const { config } = r;
+  const tools = Object.keys(config.tools || {}).map((id) => {
+    const p = toolParams(config, id);
+    return id === 'ponytail' && p.level ? `ponytail ${p.level}` : id;
+  });
+  const shown = tools.length > 6 ? `${tools.slice(0, 6).join(', ')} +${tools.length - 6}` : tools.join(', ') || 'no tools';
+  const lines = [`preflight-env (${r.layers.join(' → ')}): ${shown}`];
+  if (repo) {
+    const on = (v) => (v === false ? 'off' : 'on');
+    const git = [`issues ${on(config.git?.issues)}`, `releases ${on(config.git?.releases)}`, `commit check ${on(config.commits?.check)}`];
+    if (config.git?.releases !== false && repo.bump) git.push(`${(config.git?.tag || 'v{version}').replace('{version}', repo.version)} due`);
+    if (repo.pending?.length) git.push(`${repo.pending.length} not in the changelog`);
+    lines.push(`${path.basename(repo.top)}: ${git.join(' · ')}`);
+  }
+  if (bad) lines.push(`⚠ ${bad} problem(s), run /preflight doctor`);
+  return lines.join('\n');
+}
+
 function sessionStart() {
   // A hook must never break a session: report and exit 0 on any failure.
   try {
@@ -575,8 +596,10 @@ function sessionStart() {
     const repo = repoInfo(cwd, r.config.git);
     const bad = results.filter((c) => !c.ok).length;
     const out = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: sessionContext(r, results, repo) } };
-    if (bad) out.systemMessage = `preflight-env: ${bad} problem(s), run /preflight doctor`;
-    if (DRY) out.systemMessage = `preflight-env: dry run, nothing will be installed or written${bad ? ` (${bad} problem(s))` : ''}`;
+    const problems = bad ? `⚠ ${bad} problem(s), run /preflight doctor` : '';
+    out.systemMessage =
+      r.config.summary === false ? (problems ? `preflight-env: ${problems}` : undefined) : sessionSummary(r, repo, bad);
+    if (DRY) out.systemMessage = `${out.systemMessage || 'preflight-env'} · dry run: nothing will be installed or written`;
     process.stdout.write(JSON.stringify(out));
   } catch (e) {
     process.stdout.write(JSON.stringify({ systemMessage: `preflight-env: session check crashed: ${e.message}` }));

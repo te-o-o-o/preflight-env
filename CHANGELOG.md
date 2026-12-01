@@ -6,6 +6,8 @@
 
 - Layers: tool defaults, your profile, a team layer in a repo (`.preflight/`) and local layers for some folders (`projects/<name>/` in your profile), merged with one rule (objects merge, values replace, `null` removes, files replace by name); `config` shows where each value comes from, `validate` checks every layer against `schema.json` and suggests the key you meant.
 - Changelog pass: `changelog` lists the user-facing commits since the last tag that came after the last CHANGELOG edit and which fixes changed code without a test; `/changelog` writes the missing lines for users and offers the tests; doctor mentions it, `/release` runs it first. It never blocks a commit.
+- Session start shows the config in force for the current folder: layers, tools, issues, releases, commit check, a release due, changes not in the changelog, problems; `"summary": false` turns it off.
+- No changelog pass in a folder without a CHANGELOG.md or with releases off.
 - Setup asks as little as it can: code host, languages, Obsidian vault and experience are detected, git habits keep their defaults, ponytail, caveman and rtk are installed by default (a profile drops one with `null`), and Obsidian and Notion count for tasks too.
 - Setup ends with a read-only check-up of the project it runs in.
 - Commit check: a `commit-msg` hook that refuses messages outside the format, installed by default, left alone in repos that manage their own hooks, off per folder with `commits.check: false`.
