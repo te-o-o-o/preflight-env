@@ -559,6 +559,10 @@ export function sessionContext(r, results, repo = null) {
     );
   }
   if (r.files['commits.md']) ctx.push(`preflight-env, commit rule (${r.files['commits.md'].origin}):\n${fileText(r, 'commits.md').trim()}`);
+  if (config.commits?.propose !== false)
+    ctx.push(
+      'preflight-env: before any commit, show the commits you propose in one AskUserQuestion: the preview lists each commit (message, then its files); options "Commit (Recommended)", "Edit", "Not now". Commit only after the yes; several commits are proposed together, never one at a time.',
+    );
   if (repo) ctx.push(gitContext(repo, config.git || {}));
   const bad = results.filter((c) => !c.ok);
   if (bad.length)

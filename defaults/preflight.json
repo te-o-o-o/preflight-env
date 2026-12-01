@@ -7,6 +7,7 @@
   },
   "commits": {
     "attribution": false,
+    "propose": true,
     "check": true,
     "oneLine": true
   },

@@ -407,3 +407,11 @@ test('a tool picked for one folder is used there only but installed for the whol
   assert.equal(all.catalog.notion.kind, 'plugin');
   assert.match(m.sessionSummary(m.resolve(work), null), /local:work\): (notion|jira), (notion|jira), /);
 });
+
+test('Claude shows the commits it proposes unless a layer turns it off', () => {
+  resetProfile();
+  const on = m.sessionContext(m.resolve(tmp('a')), [], null);
+  assert.match(on, /show the commits you propose/);
+  resetProfile({ commits: { propose: false } });
+  assert.doesNotMatch(m.sessionContext(m.resolve(tmp('b')), [], null), /show the commits you propose/);
+});

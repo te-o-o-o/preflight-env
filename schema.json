@@ -56,6 +56,10 @@
         "oneLine": {
           "type": "boolean",
           "description": "The hook also rejects a body or trailer. Default true."
+        },
+        "propose": {
+          "type": "boolean",
+          "description": "Before committing, Claude shows the commits it proposes (message and files of each) and waits for your yes. Default true."
         }
       }
     },

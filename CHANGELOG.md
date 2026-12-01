@@ -10,6 +10,7 @@
 - No changelog pass in a folder without a CHANGELOG.md or with releases off.
 - Tools for one folder only: setup asks which of your tools are only for your work folder; Claude uses them there only, and doctor and apply cover them from anywhere.
 - Setup takes the system language when you typed nothing but `/preflight`.
+- Claude shows the commits it proposes (message and files of each) and waits for your yes before committing; `commits.propose: false` turns it off.
 - Setup asks as little as it can: code host, languages, Obsidian vault and experience are detected, git habits keep their defaults, ponytail, caveman and rtk are installed by default (a profile drops one with `null`), and Obsidian and Notion count for tasks too.
 - Setup ends with a read-only check-up of the project it runs in.
 - Commit check: a `commit-msg` hook that refuses messages outside the format, installed by default, left alone in repos that manage their own hooks, off per folder with `commits.check: false`.
