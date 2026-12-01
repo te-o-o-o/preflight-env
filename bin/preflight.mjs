@@ -578,7 +578,9 @@ export function sessionContext(r, results, repo = null) {
 // What the user sees at session start: the layers in force here, the tools, and the git rules of this folder.
 export function sessionSummary(r, repo, bad = 0) {
   const { config } = r;
-  const tools = Object.keys(config.tools || {}).map((id) => {
+  // Tools a folder layer adds come first: in that folder they are the news, and they must not hide in "+N".
+  const local = (id) => (r.origins?.[`tools.${id}`] || '').startsWith('local:');
+  const tools = Object.keys(config.tools || {}).sort((a, b) => local(b) - local(a)).map((id) => {
     const p = toolParams(config, id);
     return id === 'ponytail' && p.level ? `ponytail ${p.level}` : id;
   });

@@ -405,4 +405,5 @@ test('a tool picked for one folder is used there only but installed for the whol
   const all = m.machineTools(elsewhere);
   for (const id of ['obsidian', 'notion', 'jira', 'ponytail']) assert.ok(id in all.tools, id);
   assert.equal(all.catalog.notion.kind, 'plugin');
+  assert.match(m.sessionSummary(m.resolve(work), null), /local:work\): (notion|jira), (notion|jira), /);
 });
