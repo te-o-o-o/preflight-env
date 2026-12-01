@@ -164,7 +164,7 @@
     "label": "Caveman",
     "why": "Short, blunt replies by default; full prose for what matters.",
     "kind": "plugin",
-    "id": "caveman@anthropic-plugin-directory",
+    "id": "caveman@akramsystems-plugins",
     "marketplace": "akramsystems/caveman",
     "defaults": {
       "full_prose_for": {
