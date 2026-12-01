@@ -9,7 +9,7 @@ Outside the global stack table on purpose: a Node script (stdlib only), because 
 |---|---|---|
 | `defaults/` | the tool layer: `preflight.json`, `catalog.json`, `commits.md`, `issues/`, `templates/` | strict defaults; every install command or URL in the catalog verified against official docs before it lands; `install` keys are `darwin`, `linux`, `win32` |
 | `schema.json` | every key a layer may hold | closed objects (`additionalProperties: false`) wherever a key can be mistyped; a new setting starts here |
-| `bin/preflight.mjs` | layers (resolve, merge, validate), scan, doctor, plan, apply, config, audit, release, labels, session-start | Node stdlib only; `session-start` must never fail a session; its only subprocess is local `git` (connectors are left to doctor) |
+| `bin/preflight.mjs` | layers (resolve, merge, validate), scan, doctor, plan, apply, config, audit, release, labels, session-start, pre-tool | Node stdlib only; `session-start` and `pre-tool` must never fail a session or a tool call; their only subprocess is local `git` (connectors are left to doctor); `pre-tool` runs on every Bash call, so it returns before `resolve` unless the command is guarded |
 | `skills/preflight` | the questionnaire and every `/preflight` mode | asks through AskUserQuestion (4 questions × 4 options max per call); never handles a secret |
 | `skills/release`, `skills/issue`, `skills/changelog` | release flow, issues, the changelog pass | never tag, push or create an issue without the user's yes; never make the changelog or tests a per-commit gate |
 | `skills/project-docs` | writes docs from the resolved templates | |

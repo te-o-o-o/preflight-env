@@ -36,7 +36,7 @@
 
 | OS | Status |
 |---|---|
-| macOS | tests, `claude plugin validate`, scan, doctor, plan, session-start run on a real setup |
+| macOS | tests, `claude plugin validate`, scan, doctor, plan, session-start, pre-tool run on a real setup |
 | Linux | not run yet; Obsidian vault discovery reads `~/.config/obsidian/obsidian.json` (and the Flatpak and Snap copies), not checked on a real Linux |
 | Windows | not run yet |
 

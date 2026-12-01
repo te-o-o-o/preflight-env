@@ -415,3 +415,21 @@ test('Claude shows the commits it proposes unless a layer turns it off', () => {
   resetProfile({ commits: { propose: false } });
   assert.doesNotMatch(m.sessionContext(m.resolve(tmp('b')), [], null), /show the commits you propose/);
 });
+
+test('folder rules hold wherever Claude was started: context line and guard', () => {
+  resetProfile({ tools: { obsidian: {} } });
+  const work = tmp('work');
+  fs.mkdirSync(path.join(work, 'app'));
+  write(path.join(profile, 'projects', 'work', 'preflight.json'), { match: [work], git: { issues: false, releases: false }, tools: { jira: {}, obsidian: null } });
+  const home = tmp('home');
+  const [line] = m.otherFolders(m.resolve(home));
+  assert.match(line, /issues off; releases off; tools there: jira; not used there: obsidian/);
+  assert.deepEqual(m.otherFolders(m.resolve(work)), []);
+  assert.equal(m.commandDir(`cd ${work}/app && gh issue create`, home), path.join(work, 'app'));
+  assert.equal(m.commandDir(`git -C "${work}" tag v1`, home), work);
+  assert.match(m.guard(`cd ${work}/app && gh issue create -t x`, home), /issues are off .* local:work/);
+  assert.match(m.guard('glab release create v1', work), /releases are off/);
+  assert.match(m.guard('git tag -a v1.0.0 -m x', work), /releases are off/);
+  for (const ok of ['git tag', 'git tag -l', 'git tag --sort=-v:refname', 'gh issue list', 'git commit -m "feat: tag"']) assert.equal(m.guard(ok, work), null, ok);
+  assert.equal(m.guard('gh issue create', home), null);
+});

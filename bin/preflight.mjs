@@ -546,6 +546,66 @@ export function checks(r, { deep = false, cwd = null } = {}) {
   return out;
 }
 
+// Folder layers that do not apply here, with what differs: Claude started above a work folder still knows its rules.
+export function otherFolders(r) {
+  const projects = path.join(PROFILE, 'projects');
+  const out = [];
+  for (const n of fs.existsSync(projects) ? fs.readdirSync(projects).sort() : []) {
+    if (r.layers.includes(`local:${n}`)) continue;
+    const match = loadLayer(`local:${n}`, path.join(projects, n)).match || [];
+    if (!match.length) continue;
+    const { config } = resolve(expandHome(match[0]));
+    const off = [
+      ['issues', config.git?.issues],
+      ['releases', config.git?.releases],
+      ['commit check', config.commits?.check],
+      ['proposing commits', config.commits?.propose],
+    ].filter(([, v]) => v === false).map(([k]) => `${k} off`);
+    const only = Object.keys(config.tools || {}).filter((id) => !(id in (r.config.tools || {})));
+    const not = Object.keys(r.config.tools || {}).filter((id) => !(id in (config.tools || {})));
+    const parts = [...off, only.length && `tools there: ${only.join(', ')}`, not.length && `not used there: ${not.join(', ')}`].filter(Boolean);
+    if (parts.length) out.push(`${match.join(', ')}: ${parts.join('; ')}`);
+  }
+  return out;
+}
+
+// The folder a shell command acts in: the last `cd <dir>` or `git -C <dir>` in it, else the session's folder.
+// ponytail: a regex, not a shell parser; a path built from variables falls back to cwd.
+export function commandDir(command, cwd) {
+  let dir = cwd;
+  for (const m of command.matchAll(/(?:^|&&|;|\|\|)\s*cd\s+("[^"]+"|'[^']+'|[^\s;&|]+)|\bgit\s+-C\s+("[^"]+"|'[^']+'|\S+)/g)) {
+    const p = (m[1] || m[2]).replace(/^["']|["']$/g, '');
+    if (!p.includes('$')) dir = path.resolve(dir, expandHome(p));
+  }
+  return dir;
+}
+
+// What a command would do that a layer can turn off, and the git key that turns it off.
+const GUARDED = [
+  [/\b(gh|glab)\s+issue\s+create\b/, 'issues', 'open an issue'],
+  [/\b(gh|glab)\s+release\s+create\b|\bgit(\s+-C\s+\S+)?\s+tag\s+(?:-[asmf]\b|--annotate\b|--sign\b|[^-\s;&|])/, 'releases', 'make a release or a tag'],
+];
+
+// PreToolUse check: the session context is computed once, at start; this reads the rules of the folder the command acts in.
+export function guard(command, cwd) {
+  const hit = GUARDED.find(([re]) => re.test(command));
+  if (!hit) return null;
+  const [, key, what] = hit;
+  const dir = commandDir(command, cwd);
+  const r = resolve(dir);
+  if (r.config.git?.[key] !== false) return null;
+  return `preflight-env: ${key} are off in ${tilde(dir)} (git.${key}: false, from ${r.origins[`git.${key}`] || 'a layer'}), so Claude does not ${what} there. Tell the user; they can change it with /preflight set.`;
+}
+
+function preTool() {
+  // Never break a tool call: any failure lets it through.
+  try {
+    const input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
+    const reason = guard(input.tool_input?.command || '', input.cwd || process.cwd());
+    if (reason) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } }));
+  } catch {}
+}
+
 export function sessionContext(r, results, repo = null) {
   const { config } = r;
   const ctx = [];
@@ -564,6 +624,11 @@ export function sessionContext(r, results, repo = null) {
       'preflight-env: before any commit, show the commits you propose in one AskUserQuestion: the preview lists each commit (message, then its files); options "Commit (Recommended)", "Edit", "Not now". Commit only after the yes; several commits are proposed together, never one at a time.',
     );
   if (repo) ctx.push(gitContext(repo, config.git || {}));
+  const others = otherFolders(r);
+  if (others.length)
+    ctx.push(
+      `preflight-env: these folders have other rules than the ones above; when you work in one of them, follow its rules (\`preflight config\` run there shows them all):\n${others.map((o) => `- ${o}`).join('\n')}`,
+    );
   const bad = results.filter((c) => !c.ok);
   if (bad.length)
     ctx.push(
@@ -960,6 +1025,7 @@ const USAGE = `preflight <command>
   labels [dir] [--fix]         labels missing from the GitHub/GitLab repo (create them with --fix)
   git-config                   the resolved git settings and the issue templates and commit rule files
   session-start                SessionStart hook output (JSON)
+  pre-tool                     PreToolUse hook: refuses an issue, a release or a tag where a layer turned them off
 
 PREFLIGHT_DRY_RUN=1 turns apply and labels --fix into a preview.
 
@@ -968,6 +1034,7 @@ profile: ${PROFILE}`;
 function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   if (cmd === 'session-start') return sessionStart();
+  if (cmd === 'pre-tool') return preTool();
   const flags = new Set(rest.filter((a) => a.startsWith('--')));
   const args = rest.filter((a) => !a.startsWith('--'));
   const cwd = process.cwd();

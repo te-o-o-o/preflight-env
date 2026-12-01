@@ -18,7 +18,7 @@
 - **Your secrets stay yours.** Logins and tokens are steps you run yourself; nothing asks for a token in the chat or writes one to a file.
 - **Safe.** Every change to `settings.json` or `CLAUDE.md` is backed up first; `plan` shows everything before `apply` does it.
 - **Doc templates and an audit.** Defaults ship with the plugin, your own live in your profile; `audit` checks one repo or a whole folder against them.
-- **Layers, one rule.** Strict defaults, your profile on top, team and per-folder layers above it (your work folder can have other rules than your side projects), all merged the same way and checked against a schema. Keep your profile in git and get the same setup on every machine.
+- **Layers, one rule.** Strict defaults, your profile on top, team and per-folder layers above it (your work folder can have other rules than your side projects), all merged the same way and checked against a schema. Keep your profile in git and get the same setup on every machine. Folder rules hold wherever Claude was started: the session tells it which folders have other rules, and a hook refuses an issue, a release or a tag in a folder where they are off.
 
 ## Install
 

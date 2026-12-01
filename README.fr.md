@@ -18,7 +18,7 @@
 - **Vos secrets restent les vôtres.** Connexions et tokens sont des étapes que vous lancez vous-même ; rien ne demande un token dans le chat ni ne l'écrit dans un fichier.
 - **Prudent.** Chaque modification de `settings.json` ou `CLAUDE.md` est sauvegardée avant ; `plan` montre tout avant que `apply` ne le fasse.
 - **Templates de doc et audit.** Des modèles par défaut viennent avec le plugin, les vôtres vivent dans votre profil ; `audit` vérifie un repo ou un dossier entier.
-- **Des couches, une seule règle.** Des défauts stricts, votre profil par-dessus, puis des couches équipe et par dossier (votre dossier pro peut avoir d'autres règles que vos projets perso), toutes fusionnées de la même façon et vérifiées par un schéma. Gardez votre profil dans git et retrouvez la même config sur chaque machine.
+- **Des couches, une seule règle.** Des défauts stricts, votre profil par-dessus, puis des couches équipe et par dossier (votre dossier pro peut avoir d'autres règles que vos projets perso), toutes fusionnées de la même façon et vérifiées par un schéma. Gardez votre profil dans git et retrouvez la même config sur chaque machine. Les règles d'un dossier tiennent d'où que Claude soit lancé : la session lui dit quels dossiers ont d'autres règles, et un hook refuse une issue, une release ou un tag dans un dossier où c'est coupé.
 
 ## Installation
 
