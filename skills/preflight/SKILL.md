@@ -39,14 +39,17 @@ Talk in the user's language. For a beginner, one short sentence per new term (MC
    - Never ask the language: use the one the user writes in, and store it as `language`.
    - Never ask the experience when `scan.experience` answers it: plugins installed or 5+ projects → `advanced`. Only a fresh Claude Code (no plugin, under 5 projects) gets the question (new / used to it), in round 1.
    - Round 1: the first remaining scan questions.
-   - Then the remaining scan questions (docs, tasks, chat, frontend…), plus "Are there folders where the rules differ, like work or a client?" packed into the last round.
+   - Then the remaining scan questions (docs, tasks, chat, frontend…), plus the folders question packed into the last round:
+     - `scan.project.contexts` not empty → "Do any of these folders need other rules (work, client)?", multiSelect, one option per detected folder with its repos and hosts ("~/work/acme: 9 repos on gitlab.example.com"), plus "None";
+     - nothing detected → do not ask; the recap says folders with other rules can be added later by asking.
+   - Never invent a path, a name or a value as an option to fill the 2-option minimum: options are things the scan found, or "None"/"Other".
    - A tool can be in several questions (Notion holds docs and tasks): ask once, and when it shows up again mark it "(already picked)".
    - Label = tool label, plus " (ready)" when `ready`, or " (found: <path>)" when it has `found` folders.
    - Description = `why`, then the status when not ready. Add "None" when there is room.
 4. Follow-ups only when an answer needs one:
    - Obsidian → no question when the option has `found` vaults: take the first (most recently opened), name the others in the recap. Ask the path (through "Other") only when none is found.
    - Ponytail, caveman and rtk are default tools (picked by the tool layer): never offered, installed with the rest, one recap line says so. Someone who does not want one: `"tools": { "caveman": null }` in their profile.
-   - A folder with other rules → its name and path(s), then one multiSelect question for that context: "Offer issues", "Offer releases", "Check the commit format", "Apply my conventions and doc templates". Write `projects/<name>/preflight.json` with `"match"` and only what differs (e.g. `"git": { "issues": false }`, `"commits": { "check": false }`, `"files": { "conventions.md": null, "templates": null }`).
+   - A folder with other rules → its name is the folder's name (no question), then one multiSelect question for that context: "Offer issues", "Offer releases", "Check the commit format", "Apply my conventions and doc templates". Write `projects/<name>/preflight.json` with `"match"` and only what differs (e.g. `"git": { "issues": false }`, `"commits": { "check": false }`, `"files": { "conventions.md": null, "templates": null }`).
 5. Write `preflight.json` in the profile (create the folder) with only what differs from the defaults:
    ```json
    { "$schema": "…", "language": "fr", "level": "beginner|advanced", "author": "<git config user.name>",

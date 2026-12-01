@@ -355,3 +355,19 @@ test('ponytail, caveman and rtk are picked by default, and a profile can drop on
   resetProfile({ tools: { caveman: null, github: {} } });
   assert.deepEqual(Object.keys(m.resolve(tmp('x')).config.tools).sort(), ['github', 'ponytail', 'rtk']);
 });
+
+test('detectContexts finds folders next to the project that group several repos', () => {
+  const ws = tmp('ws2');
+  const at = (rel, remote) => {
+    const { dir } = repo(remote);
+    fs.mkdirSync(path.dirname(path.join(ws, rel)), { recursive: true });
+    fs.renameSync(dir, path.join(ws, rel));
+  };
+  at('app', 'git@github.com:me/app.git');
+  at('work/api', 'ssh://git@gitlab.corp.lan/t/api.git');
+  at('work/web', 'ssh://git@gitlab.corp.lan/t/web.git');
+  at('client/one', 'git@github.com:client/one.git');
+  fs.mkdirSync(path.join(ws, 'notes/drafts'), { recursive: true });
+  const found = m.detectContexts(path.join(ws, 'app'));
+  assert.deepEqual(found.map((c) => [path.basename(c.path), c.repos, c.hosts]), [['work', 2, { 'gitlab.corp.lan': 2 }]]); // client has one repo: not a group
+});

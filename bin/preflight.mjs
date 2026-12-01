@@ -660,6 +660,27 @@ export function detectHosts(top) {
   return hosts;
 }
 
+// Folders next to the project that group several repos (a work or client folder): the setup offers them as "folders
+// with other rules" instead of asking for a path. Each comes with the hosts of its repos, a hint of who it belongs to.
+export function detectContexts(top) {
+  const parent = path.dirname(top);
+  const out = [];
+  for (const name of fs.readdirSync(parent)) {
+    const dir = path.join(parent, name);
+    if (dir === top || fs.existsSync(path.join(dir, '.git')) || !fs.statSync(dir).isDirectory()) continue;
+    let repos = 0;
+    const hosts = {};
+    for (const sub of fs.readdirSync(dir)) {
+      const r = fs.existsSync(path.join(dir, sub, '.git')) && repoInfo(path.join(dir, sub), {});
+      if (!r) continue;
+      repos++;
+      if (r.hostname) hosts[r.hostname] = (hosts[r.hostname] || 0) + 1;
+    }
+    if (repos >= 2) out.push({ path: tilde(dir), repos, hosts });
+  }
+  return out;
+}
+
 // Languages a project uses, from the files git tracks: in an existing project the setup detects them instead of asking.
 export function detectLanguages(dir, catalog) {
   const files = (dir && git(dir, ['ls-files'])) || '';
@@ -693,7 +714,7 @@ export function scan(r, cwd = process.cwd()) {
         }),
     }));
   const top = git(cwd, ['rev-parse', '--show-toplevel']);
-  const project = top ? { name: path.basename(top), languages: detectLanguages(top, config.catalog), hosts: detectHosts(top) } : null;
+  const project = top ? { name: path.basename(top), languages: detectLanguages(top, config.catalog), hosts: detectHosts(top), contexts: detectContexts(top) } : null;
   // How used to Claude Code the user is, so the setup does not have to ask.
   const projects = path.join(CLAUDE, 'projects');
   const experience = {
