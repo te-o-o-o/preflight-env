@@ -4,6 +4,7 @@
 
 ### Added
 
+- A weekly CI check that every catalog entry still exists (plugin in its marketplace, connector host, Homebrew, winget and apt packages, install pages); a stale one opens an issue.
 - Layers: tool defaults, your profile, a team layer in a repo (`.preflight/`) and local layers for some folders (`projects/<name>/` in your profile), merged with one rule (objects merge, values replace, `null` removes, files replace by name); `config` shows where each value comes from, `validate` checks every layer against `schema.json` and suggests the key you meant.
 - Changelog pass: `changelog` lists the user-facing commits since the last tag that came after the last CHANGELOG edit and which fixes changed code without a test; `/changelog` writes the missing lines for users and offers the tests; doctor mentions it, `/release` runs it first. It never blocks a commit.
 - Session start shows the config in force for the current folder: layers, tools, issues, releases, commit check, a release due, changes not in the changelog, problems; `"summary": false` turns it off.

@@ -1,0 +1,32 @@
+# Weekly: does every catalog entry still point at something real? A stale one opens (or updates) an issue.
+name: catalog
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+  push:
+    paths: [defaults/catalog.json, bin/catalog-check.mjs]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: sudo apt-get update -qq
+      - run: node bin/catalog-check.mjs report.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # On push the red run is the signal; on schedule nobody is watching, so it files an issue.
+      - if: failure() && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create catalog --color fbca04 --description "A catalog entry points at something gone" --force
+          n=$(gh issue list --label catalog --state open --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file report.md
+          else gh issue create --title "catalog: stale entries" --label catalog --body-file report.md; fi

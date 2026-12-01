@@ -433,3 +433,17 @@ test('folder rules hold wherever Claude was started: context line and guard', ()
   for (const ok of ['git tag', 'git tag -l', 'git tag --sort=-v:refname', 'gh issue list', 'git commit -m "feat: tag"']) assert.equal(m.guard(ok, work), null, ok);
   assert.equal(m.guard('gh issue create', home), null);
 });
+
+test('the catalog check knows how to verify every entry', async () => {
+  const { targets } = await import('./catalog-check.mjs');
+  const catalog = JSON.parse(fs.readFileSync(new URL('../defaults/catalog.json', import.meta.url), 'utf8'));
+  const list = targets(catalog.catalog || catalog);
+  const kinds = (tool) => list.filter((t) => t.tool === tool).map((t) => `${t.kind} ${typeof t.arg === 'string' ? t.arg : t.arg.id}`);
+  assert.deepEqual(kinds('notion'), ['plugin notion@claude-plugins-official', 'host mcp.notion.com']);
+  assert.deepEqual(kinds('rtk').filter((k) => !k.startsWith('url')), ['brew rtk', 'brew ripgrep', 'winget BurntSushi.ripgrep.MSVC', 'apt ripgrep']);
+  // Every plugin and every install command is covered: a new shape of entry must teach the check first.
+  for (const [id, t] of Object.entries(catalog.catalog || catalog)) {
+    if (t.kind === 'plugin') assert.ok(list.some((x) => x.tool === id && x.kind === 'plugin'), id);
+    for (const cmd of Object.values(t.install || {})) assert.ok(list.some((x) => x.tool === id && (x.arg === cmd || cmd.includes(x.arg))), `${id}: ${cmd}`);
+  }
+});
