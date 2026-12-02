@@ -20,6 +20,9 @@
 - Le hook de session lance `git` (local, ~20 ms) pour dire à Claude où vont les issues et si une release est due : le seul sous-processus qu'il s'autorise.
 - Les propositions d'issue et de release sont des consignes dans le contexte de session, pas des hooks sur chaque message : Claude juge bien mieux qu'une recherche de mots-clés ce qui « ne se fait pas maintenant ».
 - `labels --fix` ajoute des labels à un repo, il n'en supprime jamais.
+- Une couche de dossier cassée (équipe ou locale) est toujours ignorée en entier, mais les issues et les releases sont coupées là où elle s'applique : l'ignorer seulement ramènerait les règles plus souples du dessous. Quand son `match` est illisible, c'est partout. Un profil cassé ne coupe rien : il est à l'utilisateur, ce n'est pas la règle d'un dossier.
+- Le contrôle couvre les serveurs MCP GitHub et GitLab d'après leur nom (qui contient `github` ou `gitlab`), pas Jira ni Linear : `git.issues` concerne les issues du repo. Un appel MCP, `gh -R` ou `gh api` nomme un repo distant : les règles sont donc celles du dossier de la session ou de la commande.
+- Les modèles de docs sont en anglais seulement : un jumeau traduit est une habitude personnelle, il vit dans le `templates/` d'une couche. L'audit ne compare les jumeaux que si les modèles résolus en ont.
 
 - Le CHANGELOG et les tests se rattrapent dans une passe, jamais imposés à chaque commit : le vrai travail a des corrections rapides et pas très propres, et un barrage qu'on contourne avec `--no-verify` est pire que rien. Le hook commit-msg ne vérifie que le format du message. La passe marque les commits faits après la dernière modification de CHANGELOG.md : un indice simple et honnête ; lire ce que dit déjà `## Unreleased` revient à Claude.
 - Un changement « a un test » quand il touche un chemin de test ou ajoute du code de test (`#[test]`, `func Test`, `it(`…) : le chemin seul rate les tests Rust écrits à côté du code.

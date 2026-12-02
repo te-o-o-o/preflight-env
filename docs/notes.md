@@ -20,6 +20,9 @@
 - The session hook runs `git` (local, ~20 ms) to tell Claude where issues go and whether a release is due: the one subprocess it allows itself.
 - Issue and release proposals are instructions in the session context, not hooks on every message: Claude judges when something is "not done now" far better than a keyword match.
 - Labels are added to a repo only by `labels --fix`, never deleted.
+- A broken folder layer (team or local) is still skipped whole, but issues and releases are off where it applies: skipping it alone would bring back the looser rules below it. When its `match` cannot be read, that means everywhere. A broken profile does not close anything: it is the user's own, not a folder's rule.
+- The guard covers GitHub and GitLab MCP servers by their name (`github` or `gitlab` in it), not Jira or Linear: `git.issues` is about the repo's issues. An MCP call, `gh -R` or `gh api` names a remote repo, so the rules are those of the folder the session or command is in.
+- Doc templates are English only: a translated twin is a personal habit, so it lives in a layer's `templates/`. The audit compares twins only when the resolved templates have them.
 
 - The changelog and tests are caught up in a pass, never enforced per commit: real work has quick, messy fixes, and a gate people bypass with `--no-verify` is worse than none. The commit-msg hook checks the message format only. The pass marks commits made after the last CHANGELOG.md edit: a cheap, honest signal; reading what `## Unreleased` already says is left to Claude.
 - A change "has a test" when it touched a test path or added test code (`#[test]`, `func Test`, `it(`…): path alone misses Rust tests written next to the code.

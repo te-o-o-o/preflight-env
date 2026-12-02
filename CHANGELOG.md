@@ -12,7 +12,7 @@
 - Tools for one folder only: setup asks which of your tools are only for your work folder; Claude uses them there only, and doctor and apply cover them from anywhere.
 - Setup takes the system language when you typed nothing but `/preflight`.
 - Claude shows the commits it proposes (message and files of each) and waits for your yes before committing; `commits.propose: false` turns it off.
-- Folder rules hold wherever Claude was started: the session lists the folders with other rules (what is off, which tools are used there), and a hook refuses `gh`/`glab issue create`, `release create` and `git tag` in a folder where issues or releases are off.
+- Folder rules hold wherever Claude was started: the session lists the folders with other rules (what is off, which tools are used there), and a hook refuses `gh`/`glab issue create`, `release create`, `git tag`, the same through `gh api`/`glab api`, and the GitHub and GitLab MCP servers, in a folder where issues or releases are off. A folder layer with a mistake in it keeps both off until it is fixed.
 - Setup asks as little as it can: code host, languages, Obsidian vault and experience are detected, git habits keep their defaults, ponytail, caveman and rtk are installed by default (a profile drops one with `null`), and Obsidian and Notion count for tasks too.
 - Setup ends with a read-only check-up of the project it runs in.
 - Commit check: a `commit-msg` hook that refuses messages outside the format, installed by default, left alone in repos that manage their own hooks, off per folder with `commits.check: false`.
@@ -25,4 +25,4 @@
 - Commits by default: Conventional Commits on one line, no `Co-Authored-By` trailer (Claude Code's attribution turned off).
 - Git: issue proposals with default labels (bug, enhancement, documentation, question, plus your own), `/issue` to open or close one, `/release` with the next version from your commits and a changelog draft, `labels` to create the missing ones, and a warning when a CHANGELOG version was never tagged.
 - Session-start check, caveman by default with full prose for what matters, replies in your language.
-- Doc templates, `audit` of one project or a whole folder, and the `project-docs` skill.
+- Doc templates (English only; a layer can add translated twins such as `README.fr.md`), `audit` of one project or a whole folder, and the `project-docs` skill.
