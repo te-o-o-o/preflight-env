@@ -434,6 +434,36 @@ test('folder rules hold wherever Claude was started: context line and guard', ()
   assert.equal(m.guard('gh issue create', home), null);
 });
 
+test('a broken folder layer keeps issues and releases closed instead of falling back to looser rules', () => {
+  const work = tmp('work');
+  const home = tmp('home');
+  const layer = path.join(profile, 'projects', 'work', 'preflight.json');
+  const broken = (json) => {
+    resetProfile();
+    write(layer, json);
+  };
+  // A typo next to a readable match: closed in that folder, open elsewhere.
+  broken({ match: [work], gti: { issues: false } });
+  assert.match(m.guard('gh issue create', work), /issues are off .*local:work, broken/);
+  assert.match(m.guard('git tag v1', work), /releases are off/);
+  assert.equal(m.guard('gh issue create', home), null);
+  assert.match(m.otherFolders(m.resolve(home))[0], /issues off; releases off/);
+  // "match" as a string is a mistake, still readable.
+  broken({ match: work, git: { issues: false } });
+  assert.match(m.guard('gh issue create', work), /broken/);
+  assert.equal(m.guard('gh issue create', home), null);
+  // No way to tell which folder it is about: closed everywhere.
+  for (const lost of ['{ "match": [', { mathc: [work] }, { match: 3 }]) {
+    broken(lost);
+    assert.match(m.guard('gh issue create', home), /broken/, JSON.stringify(lost));
+  }
+  // Team layer, same rule.
+  resetProfile();
+  const { dir } = repo();
+  write(path.join(dir, '.preflight', 'preflight.json'), '{ oops');
+  assert.match(m.guard('gh issue create', dir), /team, broken/);
+});
+
 test('the catalog check knows how to verify every entry', async () => {
   const { targets } = await import('./catalog-check.mjs');
   const catalog = JSON.parse(fs.readFileSync(new URL('../defaults/catalog.json', import.meta.url), 'utf8'));

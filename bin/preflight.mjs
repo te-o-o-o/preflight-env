@@ -143,7 +143,8 @@ export function loadLayer(name, dir) {
   layer.errors.push(...validate(json, SCHEMA).map((e) => `${tilde(path.join(dir, 'preflight.json'))}: ${e}`));
   layer.errors.push(...validate({ catalog }, SCHEMA).map((e) => `${tilde(path.join(dir, 'catalog.json'))}: ${e}`));
   const { $schema, match, files, ...rest } = json;
-  layer.match = match;
+  // A broken layer can hold anything here: keep only what is usable.
+  layer.match = [].concat(match ?? []).filter((m) => typeof m === 'string');
   layer.removed = Object.keys(files || {});
   layer.json = rest;
   if (Object.keys(catalog).length) layer.json.catalog = mergePatch(catalog, rest.catalog || {});
@@ -164,7 +165,8 @@ export function layersFor(cwd) {
   if (fs.existsSync(projects))
     for (const n of fs.readdirSync(projects).sort()) {
       const l = loadLayer(`local:${n}`, path.join(projects, n));
-      if (l.errors.length || (cwd && (l.match || []).some((m) => isInside(path.resolve(cwd), path.resolve(expandHome(m)))))) layers.push(l);
+      l.applies = !!cwd && l.match.some((m) => isInside(path.resolve(cwd), path.resolve(expandHome(m))));
+      if (l.errors.length || l.applies) layers.push(l);
     }
   return layers;
 }
@@ -175,12 +177,15 @@ export function resolve(cwd = process.cwd()) {
   const files = {};
   const errors = [];
   const used = [];
+  const broken = [];
   for (const l of layersFor(cwd)) {
     // A broken layer is skipped whole: half a layer is worse than none.
     if (l.errors.length) {
       // Still report its tool settings mistakes, or fixing one typo would only reveal the next.
       const tried = mergePatch(config, l.json);
       errors.push(...l.errors, ...toolErrors({ ...tried, tools: l.json.tools || {} }).map((e) => `${tilde(path.join(l.dir, 'preflight.json'))}: ${e}`));
+      // No readable "match": it may be about any folder.
+      if (l.name === 'team' || (l.name.startsWith('local:') && (l.applies || (cwd && !l.match.length)))) broken.push(l.name);
       continue;
     }
     used.push(l.name);
@@ -188,6 +193,8 @@ export function resolve(cwd = process.cwd()) {
     for (const rel of l.removed) for (const f of Object.keys(files)) if (f === rel || f.startsWith(rel + '/')) delete files[f];
     for (const [rel, abs] of Object.entries(l.files)) files[rel] = { path: abs, origin: l.name };
   }
+  // A skipped folder layer may have turned these off: stay closed until it is fixed, never fall back to looser rules.
+  if (broken.length) config = mergePatch(config, { git: { issues: false, releases: false } }, `${broken.join(', ')}, broken`, origins);
   return { config, origins, files, errors, layers: used, configured: fs.existsSync(path.join(PROFILE, 'preflight.json')) };
 }
 
@@ -552,7 +559,7 @@ export function otherFolders(r) {
   const out = [];
   for (const n of fs.existsSync(projects) ? fs.readdirSync(projects).sort() : []) {
     if (r.layers.includes(`local:${n}`)) continue;
-    const match = loadLayer(`local:${n}`, path.join(projects, n)).match || [];
+    const { match } = loadLayer(`local:${n}`, path.join(projects, n));
     if (!match.length) continue;
     const { config } = resolve(expandHome(match[0]));
     const off = [
