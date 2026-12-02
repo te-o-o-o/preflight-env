@@ -19,7 +19,7 @@ Outside the global stack table on purpose: a Node script (stdlib only), because 
 
 ## Commands
 
-- test: `node --test bin/`
+- test: `node --test bin/*.test.mjs`
 - validate: `claude plugin validate .`
 - catalog check (network): `node bin/catalog-check.mjs`
 - try: `claude --plugin-dir .`

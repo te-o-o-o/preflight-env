@@ -81,7 +81,7 @@ Adding a tool for everyone: a pull request on `defaults/catalog.json`.
 
 ## Development
 
-`node --test bin/`, `claude plugin validate .`, and `claude --plugin-dir .` to try changes. Decisions and pitfalls in [docs/notes.md](docs/notes.md).
+`node --test bin/*.test.mjs`, `claude plugin validate .`, and `claude --plugin-dir .` to try changes. Decisions and pitfalls in [docs/notes.md](docs/notes.md).
 
 ## License
 
