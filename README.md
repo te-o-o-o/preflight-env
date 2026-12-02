@@ -4,7 +4,7 @@
 
 <p align="center"><sub>v0.1.0 · Claude Code plugin · Node (stdlib only) · macOS, Linux, Windows · MIT</sub></p>
 
-<p align="center"><a href="#features">Features</a> · <a href="#install">Install</a> · <a href="#usage">Usage</a> · <a href="#development">Development</a> · <a href="README.fr.md">Français</a></p>
+<p align="center"><a href="#features">Features</a> · <a href="#install">Install</a> · <a href="#usage">Usage</a> · <a href="#development">Development</a></p>
 
 ## Features
 
