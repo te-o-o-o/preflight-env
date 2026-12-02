@@ -434,6 +434,51 @@ test('folder rules hold wherever Claude was started: context line and guard', ()
   assert.equal(m.guard('gh issue create', home), null);
 });
 
+test('the guard sees gh api and glab api creations', () => {
+  resetProfile();
+  const work = tmp('work');
+  write(path.join(profile, 'projects', 'work', 'preflight.json'), { match: [work], git: { issues: false, releases: false } });
+  for (const [cmd, key] of [
+    ['gh api repos/o/r/issues -f title=x', 'issues'],
+    ['gh api -X POST /repos/{owner}/{repo}/issues --input -', 'issues'],
+    ['gh api \\\n  --method POST \\\n  "repos/o/r/releases"', 'releases'],
+    ["gh api -f body='a; b' repos/o/r/issues", 'issues'],
+    ['glab api projects/:id/issues -X=POST', 'issues'],
+    ['glab api projects/:id/releases -ftag_name=v1', 'releases'],
+  ])
+    assert.match(m.guard(cmd, work) || '', new RegExp(`${key} are off`), cmd);
+  for (const ok of [
+    'gh api repos/o/r/issues',
+    'gh api -X GET repos/o/r/issues -f state=open',
+    'gh api repos/o/r/issues/5/comments -f body=x',
+    'gh api repos/o/r/issues/5 -X PATCH -f state=closed',
+    'gh api repos/o/r/releases/latest',
+  ])
+    assert.equal(m.guard(ok, work), null, ok);
+});
+
+test('the hook refuses issues and releases made through GitHub and GitLab MCP servers', () => {
+  resetProfile();
+  const work = tmp('work');
+  write(path.join(profile, 'projects', 'work', 'preflight.json'), { match: [work], git: { issues: false, releases: false } });
+  const matcher = new RegExp(`^(?:${JSON.parse(fs.readFileSync(path.join(m.ROOT, 'hooks/hooks.json'), 'utf8')).hooks.PreToolUse[0].matcher})$`);
+  const hook = (tool_name, tool_input, cwd = work) =>
+    spawnSync(process.execPath, [path.join(m.ROOT, 'bin/preflight.mjs'), 'pre-tool'], { input: JSON.stringify({ tool_name, tool_input, cwd }), encoding: 'utf8' }).stdout;
+  for (const [tool, input] of [
+    ['mcp__github__create_issue', {}],
+    ['mcp__plugin_github_github__issue_write', { method: 'create' }],
+    ['mcp__gitlab__create_release', {}],
+  ]) {
+    assert.match(tool, matcher);
+    assert.match(hook(tool, input), /"deny"/, tool);
+  }
+  assert.equal(hook('mcp__github__create_issue', {}, tmp('home')), '');
+  assert.equal(hook('mcp__github__issue_write', { method: 'update' }), '');
+  for (const ok of ['mcp__github__add_issue_comment', 'mcp__github__list_issues', 'mcp__atlassian__createJiraIssue', 'mcp__linear__create_issue'])
+    assert.equal(m.mcpCreates(ok), null, ok);
+  assert.match('Bash', matcher);
+});
+
 test('a broken folder layer keeps issues and releases closed instead of falling back to looser rules', () => {
   const work = tmp('work');
   const home = tmp('home');

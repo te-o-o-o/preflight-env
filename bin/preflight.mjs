@@ -589,26 +589,50 @@ export function commandDir(command, cwd) {
 
 // What a command would do that a layer can turn off, and the git key that turns it off.
 const GUARDED = [
-  [/\b(gh|glab)\s+issue\s+create\b/, 'issues', 'open an issue'],
-  [/\b(gh|glab)\s+release\s+create\b|\bgit(\s+-C\s+\S+)?\s+tag\s+(?:-[asmf]\b|--annotate\b|--sign\b|[^-\s;&|])/, 'releases', 'make a release or a tag'],
+  [/\b(gh|glab)\s+issue\s+create\b/, 'issues'],
+  [/\b(gh|glab)\s+release\s+create\b|\bgit(\s+-C\s+\S+)?\s+tag\s+(?:-[asmf]\b|--annotate\b|--sign\b|[^-\s;&|])/, 'releases'],
 ];
+
+// `gh api` / `glab api` creating an issue or a release: the endpoint ends at the collection and the call is a POST (both CLIs
+// switch to POST as soon as a field is given). Quoted strings are skipped whole, so a ";" in a title does not end the call.
+function apiCreates(command) {
+  for (const [, args] of command.replace(/\\\r?\n/g, ' ').matchAll(/\b(?:gh|glab)\s+api\s+((?:"[^"]*"|'[^']*'|[^;&|\n"'])*)/g)) {
+    const key = args.match(/(?:repos|projects)\/[^\s"'?]+\/(issues|releases)\/?(?=[\s"'?]|$)/)?.[1];
+    const method = args.match(/(?:^|\s)(?:-X|--method)[\s=]*["']?([a-z]+)/i)?.[1];
+    if (key && (method ? /^post$/i.test(method) : /(?:^|\s)(?:-[fF]|--field|--raw-field|--form|--input)/.test(args))) return key;
+  }
+  return null;
+}
+
+// GitHub and GitLab MCP servers only: `git.issues` is about the repo's issues, Jira and Linear stay usable.
+// GitHub's issue_write also updates, so its method decides.
+export function mcpCreates(tool, input = {}) {
+  const name = /^mcp__.*(?:github|gitlab).*__(?:gitlab_)?(create_issue|issue_write|create_release|create_tag)$/i.exec(tool)?.[1];
+  if (!name || (name === 'issue_write' && input.method === 'update')) return null;
+  return name.includes('issue') ? 'issues' : 'releases';
+}
 
 // PreToolUse check: the session context is computed once, at start; this reads the rules of the folder the command acts in.
 export function guard(command, cwd) {
-  const hit = GUARDED.find(([re]) => re.test(command));
-  if (!hit) return null;
-  const [, key, what] = hit;
-  const dir = commandDir(command, cwd);
+  const key = GUARDED.find(([re]) => re.test(command))?.[1] || apiCreates(command);
+  return key ? refusal(key, commandDir(command, cwd)) : null;
+}
+
+function refusal(key, dir) {
   const r = resolve(dir);
   if (r.config.git?.[key] !== false) return null;
-  return `preflight-env: ${key} are off in ${tilde(dir)} (git.${key}: false, from ${r.origins[`git.${key}`] || 'a layer'}), so Claude does not ${what} there. Tell the user; they can change it with /preflight set.`;
+  return `preflight-env: ${key} are off in ${tilde(dir)} (git.${key}: false, from ${r.origins[`git.${key}`] || 'a layer'}), so Claude does not ${key === 'issues' ? 'open an issue' : 'make a release or a tag'} there. Tell the user; they can change it with /preflight set.`;
 }
 
 function preTool() {
   // Never break a tool call: any failure lets it through.
   try {
     const input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
-    const reason = guard(input.tool_input?.command || '', input.cwd || process.cwd());
+    const cwd = input.cwd || process.cwd();
+    const tool = input.tool_name || '';
+    // An MCP call names a remote repo, not a folder: the session's folder is all there is to go by.
+    const key = mcpCreates(tool, input.tool_input);
+    const reason = tool.startsWith('mcp__') ? key && refusal(key, cwd) : guard(input.tool_input?.command || '', cwd);
     if (reason) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } }));
   } catch {}
 }
