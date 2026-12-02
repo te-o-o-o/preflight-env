@@ -107,9 +107,13 @@ test('headings skips code fences and placeholders', () => {
 
 test('audit follows the resolved templates', () => {
   resetProfile({ author: 'Me', audit: { require: { ci: '.github/workflows/test.yml|.github/workflows/ci.yml' } } });
-  const r = m.resolve(tmp('x'));
   const dir = tmp('proj');
   fs.cpSync(path.join(m.ROOT, 'defaults/templates'), dir, { recursive: true });
+  // English only by default; a layer opts into translated twins.
+  assert.deepEqual(Object.keys(m.resolve(tmp('x')).files).filter((f) => f.includes('.fr.')), []);
+  for (const [doc, twin] of [['README.md', 'README.fr.md'], ['docs/notes.md', 'docs/notes.fr.md']])
+    for (const to of [path.join(profile, 'templates'), dir]) write(path.join(to, twin), fs.readFileSync(path.join(m.ROOT, 'defaults/templates', doc), 'utf8'));
+  const r = m.resolve(tmp('x'));
   write(path.join(dir, 'LICENSE'), 'MIT License\n\nCopyright (c) 2026 Me\n');
   write(path.join(dir, '.github/workflows/ci.yml'), '');
   assert.deepEqual(m.audit(dir, r), []);

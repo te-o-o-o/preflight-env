@@ -81,7 +81,7 @@ Change one thing without the questionnaire. Find the right layer first: everywhe
 
 ## templates
 
-`preflight config templates` lists the doc templates in use and their layer. To change one, copy it from the plugin's `defaults/templates/` into the layer's `templates/` (same path) and edit; to drop one, `"files": { "templates/<path>": null }`. Same for `commits.md` and `issues/<kind>.md`. `## ` headings are the sections `audit` requires; keep each file and its `.fr.md` twin in sync. After a change, `preflight audit <projects folder> --all` and show the impact.
+`preflight config templates` lists the doc templates in use and their layer. To change one, copy it from the plugin's `defaults/templates/` into the layer's `templates/` (same path) and edit; to drop one, `"files": { "templates/<path>": null }`. Same for `commits.md` and `issues/<kind>.md`. `## ` headings are the sections `audit` requires; a translated twin (`README.fr.md`) is opt-in: add it to the layer, then keep both in sync. After a change, `preflight audit <projects folder> --all` and show the impact.
 
 ## audit
 

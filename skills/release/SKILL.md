@@ -14,7 +14,7 @@ CLI: `node <this skill's base directory>/../../bin/preflight.mjs`, called `prefl
 5. AskUserQuestion, one question: the version. Options: the proposed bump marked "(Recommended)", the other sensible bumps with the version each gives, and "Not now". Before 1.0, a breaking change proposes a minor; offer 1.0.0 only if the user hints the project is stable.
 6. Follow the project's release flow when its CLAUDE.md describes one (it usually does: "Release: bump ... → date the CHANGELOG → `chore: release X.Y.Z` → tag"). Otherwise:
    - bump the version where the project keeps it (Cargo.toml `[workspace.package]`, package.json, plugin.json, a VERSION constant, README badges): grep for the old version, change only real version fields;
-   - CHANGELOG: turn `## Unreleased` into `## X.Y.Z (YYYY-MM-DD)` with today's date, or add the section; merge the draft with what is already written, in the user's words (user-visible results, not commit subjects copied blindly); French twin too when it exists;
+   - CHANGELOG: turn `## Unreleased` into `## X.Y.Z (YYYY-MM-DD)` with today's date, or add the section; merge the draft with what is already written, in the user's words (user-visible results, not commit subjects copied blindly); its translated twin too when there is one;
    - run the tests;
    - one commit `chore: release X.Y.Z`;
    - annotated tag: `git tag -a vX.Y.Z -m "vX.Y.Z"` (the tag format comes from `preflight git-config`).

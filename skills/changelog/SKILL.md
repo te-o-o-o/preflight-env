@@ -1,6 +1,6 @@
 ---
 name: changelog
-description: The changelog pass - bring CHANGELOG.md's "## Unreleased" up to date with the user-facing commits (feat, fix, perf, breaking) since the last tag, written for users, French twin included, and suggest tests for fixes that have none. Never blocks work. Use when the user asks to update or check the changelog, before a release, or when doctor or the session context says user-facing commits came after the last CHANGELOG edit.
+description: The changelog pass - bring CHANGELOG.md's "## Unreleased" up to date with the user-facing commits (feat, fix, perf, breaking) since the last tag, written for users, its translated twin included when there is one, and suggest tests for fixes that have none. Never blocks work. Use when the user asks to update or check the changelog, before a release, or when doctor or the session context says user-facing commits came after the last CHANGELOG edit.
 ---
 
 # changelog
@@ -15,6 +15,6 @@ The pass is how the changelog stays serious without slowing work down: commits s
    - what a user can now do or no longer suffers, not what the code does;
    - several commits about one thing make one line; internal-only commits (a refactor behind a `fix`, a fix of a fix not yet released) make none;
    - create `## Unreleased` at the top when it is missing.
-4. Show the proposed lines (AskUserQuestion with the text in the preview: "Write them (Recommended)", "Edit first", "Skip"). Write them, and the same lines in `CHANGELOG.fr.md` when it exists.
+4. Show the proposed lines (AskUserQuestion with the text in the preview: "Write them (Recommended)", "Edit first", "Skip"). Write them, and the same lines in its translated twin (`CHANGELOG.fr.md`…) when there is one.
 5. Tests, as a suggestion only: list the fixes marked `tests: none` in one line ("3 fixes have no regression test: want me to write them?"). If yes, write tests named after the behaviour, that would fail without the fix, run the project's tests, and commit them separately (`test: …`).
 6. One commit for the changelog: `docs: update the changelog`. Ask before committing if the working tree has other changes.
