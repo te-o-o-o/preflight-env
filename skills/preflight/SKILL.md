@@ -1,6 +1,6 @@
 ---
 name: preflight
-description: Set up and check the user's Claude Code environment (preflight-env) - a setup questionnaire that picks their tools (GitHub/gh, GitLab/glab, Obsidian, Notion, Confluence, Jira, Linear, Slack, ponytail, caveman, rtk, UI plugins, language servers), their git habits and per-folder rules (work, clients), then installs and checks everything; doctor; change a setting; customise commit rule, issue and doc templates; audit projects. Use when the user types /preflight, asks to set up or check their environment, connect a tool, change a rule for some folders, or when the session-start hook reported preflight-env problems or no profile.
+description: Configure, then check, the user's Claude Code environment (preflight-env) - a setup questionnaire that picks their tools (GitHub/gh, GitLab/glab, Obsidian, Notion, Confluence, Jira, Linear, Slack, ponytail, caveman, rtk, UI plugins, language servers), their git habits and per-folder rules (work, clients), then installs and checks everything; doctor; change a setting; customise commit rule, issue and doc templates; audit projects. Use when the user types /preflight, asks to configure, set up or check their environment or Claude Code, share their setup across machines, connect a tool, change a rule for some folders, or when the session-start hook reported preflight-env problems or no profile.
 ---
 
 # preflight

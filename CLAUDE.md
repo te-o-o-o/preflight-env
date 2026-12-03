@@ -1,6 +1,6 @@
 # preflight-env
 
-A Claude Code plugin: an init questionnaire picks the user's tools from `catalog.json`, writes their profile, installs and checks what they picked; a SessionStart hook re-checks at every session.
+A Claude Code plugin that configures the environment: an init questionnaire picks the user's tools from `catalog.json`, writes their profile, installs and checks what they picked; a SessionStart hook re-checks at every session.
 Outside the global stack table on purpose: a Node script (stdlib only), because plugins such as ponytail already need node and a hook must start fast with no build step.
 
 ## Layout

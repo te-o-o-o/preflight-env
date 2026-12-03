@@ -1,7 +1,7 @@
 {
   "name": "preflight-env",
   "version": "0.1.0",
-  "description": "Set up and check your Claude Code environment: a questionnaire picks your tools (GitHub, GitLab, Notion, Jira, Slack, LSPs...), a session hook checks they still work.",
+  "description": "Configure your Claude Code environment: tools, conventions and git rules, per folder, from a few questions.",
   "author": { "name": "te-o-o-o", "url": "https://github.com/te-o-o-o" },
   "homepage": "https://github.com/te-o-o-o/preflight-env",
   "license": "MIT"
